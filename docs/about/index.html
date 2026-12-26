@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>关于 · Hammer 的博客</title>
 <meta name="description" content="写点东西，占个位。">
-<meta name="theme-color" content="#cfc7ba" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b0c0e" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#b5b2aa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121316" media="(prefers-color-scheme: dark)">
 <meta property="og:title" content="关于 · Hammer 的博客">
 <meta property="og:description" content="写点东西，占个位。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://wangzehong111.github.io/about/">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23d1cec6%22%2F%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%224%22%20fill%3D%22%23e5e2da%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2211%22%20r%3D%222.8%22%20fill%3D%22%23cc3d00%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2211%22%20r%3D%222.2%22%20fill%3D%22%2327292c%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2221%22%20r%3D%222.2%22%20fill%3D%22%2327292c%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2221%22%20r%3D%222.2%22%20fill%3D%22%2327292c%22%2F%3E%3C%2Fsvg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%226%22%20fill%3D%22%23c9c0ac%22%2F%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%222%22%20fill%3D%22%23e2dac9%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%228%22%20width%3D%225%22%20height%3D%225%22%20rx%3D%221%22%20fill%3D%22%23c84004%22%2F%3E%3Crect%20x%3D%2219%22%20y%3D%228%22%20width%3D%225%22%20height%3D%225%22%20rx%3D%221%22%20fill%3D%22%2323262b%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%2219%22%20width%3D%225%22%20height%3D%225%22%20rx%3D%221%22%20fill%3D%22%2323262b%22%2F%3E%3Crect%20x%3D%2219%22%20y%3D%2219%22%20width%3D%225%22%20height%3D%225%22%20rx%3D%221%22%20fill%3D%22%2323262b%22%2F%3E%3C%2Fsvg%3E">
 <link rel="canonical" href="https://wangzehong111.github.io/about/">
 <link rel="alternate" type="application/rss+xml" title="Hammer 的博客" href="/feed.xml">
 <link rel="stylesheet" href="/style.css">
@@ -30,8 +30,11 @@
   <div class="site-header-inner">
     <a class="brand" href="/">
       <svg class="brand-mark" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-    <path d="M4.2 7.8C6.6 5.6 13.4 5.6 15.8 7.8C16.8 8.7 17.2 10.1 16.6 11.2L15.9 12.1C15.4 12.7 14.5 12.8 13.9 12.3L12.6 11.3C12.2 11 12 10.5 12.1 10C10.8 9.6 9.2 9.6 7.9 10C8 10.5 7.8 11 7.4 11.3L6.1 12.3C5.5 12.8 4.6 12.7 4.1 12.1L3.4 11.2C2.8 10.1 3.2 8.7 4.2 7.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-    <path d="M6.5 15.2H13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    <rect x="2.5" y="4.5" width="15" height="11" rx="1.8" stroke="currentColor" stroke-width="1.5"/>
+    <path d="M2.5 8.5H17.5" stroke="currentColor" stroke-width="1.5"/>
+    <rect x="5.5" y="11" width="2.4" height="2" rx="0.4" fill="currentColor"/>
+    <rect x="8.8" y="11" width="2.4" height="2" rx="0.4" fill="currentColor"/>
+    <rect x="12.1" y="11" width="2.4" height="2" rx="0.4" fill="currentColor"/>
   </svg>
       <span>Hammer 的博客</span>
     </a>
@@ -85,22 +88,22 @@
 
 <script>
   (function () {
-    // 1. Theme toggle (header + phone lamp switch synced)
+    // 1. Theme toggle synced across header & phone * key
     var headerToggle = document.getElementById('theme-toggle');
-    var phoneToggle = document.getElementById('phone-theme-key');
     function syncThemeLabels(theme) {
       var next = theme === 'dark' ? '切换至白昼模式' : '切换至夜灯模式';
       if (headerToggle) {
         headerToggle.setAttribute('aria-label', next);
         headerToggle.setAttribute('title', next);
       }
-      if (phoneToggle) {
-        phoneToggle.setAttribute('aria-label', next);
-        var stateEl = phoneToggle.querySelector('.service-sub');
-        if (stateEl) stateEl.textContent = theme === 'dark' ? '夜间模式 · 切亮' : '白昼模式 · 切暗';
-      }
+      var lampBtns = document.querySelectorAll('[data-action="toggle-theme"]');
+      lampBtns.forEach(function (btn) {
+        btn.setAttribute('aria-label', next);
+        var stateEl = btn.querySelector('.lamp-state-text');
+        if (stateEl) stateEl.textContent = theme === 'dark' ? '夜灯 · 切亮' : '日光 · 切暗';
+      });
     }
-    function toggleTheme() {
+    window.__toggleBlogTheme = function () {
       var cur = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
       document.documentElement.classList.add('theme-switching');
       document.documentElement.dataset.theme = cur;
@@ -108,387 +111,12 @@
       try { localStorage.setItem('theme', cur); } catch (e) {}
       window.setTimeout(function () {
         document.documentElement.classList.remove('theme-switching');
-      }, 320);
-    }
+      }, 280);
+    };
     syncThemeLabels(document.documentElement.dataset.theme);
-    if (headerToggle) headerToggle.addEventListener('click', toggleTheme);
-    if (phoneToggle) phoneToggle.addEventListener('click', toggleTheme);
+    if (headerToggle) headerToggle.addEventListener('click', window.__toggleBlogTheme);
 
-    // 2. Vintage Hotel Telephone interactions (homepage)
-    var phone = document.getElementById('hotel-phone');
-    if (phone) {
-      var lcdStatus = document.getElementById('lcd-status');
-      var lcdText = document.getElementById('lcd-text');
-      var curtain = document.getElementById('dial-curtain');
-      var curtainExt = document.getElementById('curtain-ext');
-      var curtainTitle = document.getElementById('curtain-title');
-      var dialKeys = Array.prototype.slice.call(phone.querySelectorAll('.dial-key'));
-      var serviceDialKeys = Array.prototype.slice.call(phone.querySelectorAll('.service-key[data-dial="true"]'));
-      var defaultStatus = lcdStatus ? lcdStatus.textContent : 'READY';
-      var defaultText = lcdText ? lcdText.textContent : '';
-      var navTimer = null;
-      var dialing = false;
-
-      var prefersReducedMotion = function () {
-        return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      };
-
-      // Subtle tactile switch transient + warm dual-tone DTMF (user-gesture only)
-      function playTone(index) {
-        if (prefersReducedMotion()) return;
-        try {
-          var AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return;
-          var ctx = new AudioCtx();
-          var now = ctx.currentTime;
-
-          // 1. Crisp 18ms mechanical keycap click transient
-          var bufLen = Math.floor(ctx.sampleRate * 0.02);
-          var noiseBuf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
-          var data = noiseBuf.getChannelData(0);
-          for (var i = 0; i < bufLen; i++) {
-            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.22));
-          }
-          var noiseSrc = ctx.createBufferSource();
-          noiseSrc.buffer = noiseBuf;
-          var bp = ctx.createBiquadFilter();
-          bp.type = 'bandpass';
-          bp.frequency.setValueAtTime(1950, now);
-          bp.Q.setValueAtTime(1.8, now);
-          var clickGain = ctx.createGain();
-          clickGain.gain.setValueAtTime(0.08, now);
-          noiseSrc.connect(bp);
-          bp.connect(clickGain);
-          clickGain.connect(ctx.destination);
-          noiseSrc.start(now);
-
-          // 2. Warm dual-tone DTMF pulse
-          var rows = [697, 770, 852, 941];
-          var cols = [1209, 1336, 1477];
-          var f1 = rows[index % rows.length];
-          var f2 = cols[index % cols.length];
-          var gain = ctx.createGain();
-          gain.gain.setValueAtTime(0.0001, now + 0.015);
-          gain.gain.exponentialRampToValueAtTime(0.032, now + 0.032);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
-          gain.connect(ctx.destination);
-          [f1, f2].forEach(function (freq) {
-            var osc = ctx.createOscillator();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, now + 0.015);
-            osc.connect(gain);
-            osc.start(now + 0.015);
-            osc.stop(now + 0.17);
-          });
-          window.setTimeout(function () {
-            if (ctx.close) ctx.close().catch(function () {});
-          }, 320);
-        } catch (e) {}
-      }
-
-      function setLcd(status, text) {
-        if (lcdStatus) lcdStatus.textContent = status;
-        if (lcdText) lcdText.textContent = text;
-      }
-
-      var pullTimer = null;
-      function resetDialState() {
-        if (navTimer) {
-          window.clearTimeout(navTimer);
-          navTimer = null;
-        }
-        if (pullTimer) {
-          window.clearTimeout(pullTimer);
-          pullTimer = null;
-        }
-        dialing = false;
-        phone.classList.remove('is-dialing', 'is-focus-pull');
-        dialKeys.concat(serviceDialKeys).forEach(function (k) {
-          k.classList.remove('is-pressed');
-        });
-        if (curtain) {
-          curtain.classList.remove('is-open');
-          curtain.setAttribute('aria-hidden', 'true');
-        }
-        setLcd(defaultStatus, defaultText);
-      }
-
-      // Restore cleanly when returning via browser Back (bfcache)
-      window.addEventListener('pageshow', resetDialState);
-
-      function startDial(linkEl, toneIdx) {
-        var href = linkEl.getAttribute('href');
-        if (!href) return;
-        if (prefersReducedMotion()) {
-          window.location.href = href;
-          return;
-        }
-        if (dialing) return;
-        dialing = true;
-        var ext = linkEl.dataset.ext || '00';
-        var title = linkEl.dataset.title || '';
-
-        playTone(toneIdx);
-        linkEl.classList.add('is-pressed');
-        phone.classList.add('is-dialing');
-        setLcd('DIALING ' + ext, '正在接通「' + title + '」…');
-
-        // Rack-focus push-in + anamorphic letterbox intertitle transition
-        pullTimer = window.setTimeout(function () {
-          if (!dialing) return;
-          phone.classList.add('is-focus-pull');
-          if (curtainExt) curtainExt.textContent = 'EXT ' + ext;
-          if (curtainTitle) curtainTitle.textContent = title;
-          if (curtain) {
-            curtain.classList.add('is-open');
-            curtain.setAttribute('aria-hidden', 'false');
-          }
-        }, 230);
-
-        navTimer = window.setTimeout(function () {
-          window.location.href = href;
-        }, 780);
-      }
-
-      dialKeys.forEach(function (key, idx) {
-        function preview() {
-          if (dialing) return;
-          var ext = key.dataset.ext || '';
-          var date = key.dataset.date || '';
-          var summary = key.dataset.summary || key.dataset.title || '';
-          setLcd('EXT ' + ext + ' · ' + date, summary);
-        }
-        function clearPreview() {
-          if (dialing) return;
-          setLcd(defaultStatus, defaultText);
-        }
-        key.addEventListener('mouseenter', preview);
-        key.addEventListener('focus', preview);
-        key.addEventListener('mouseleave', clearPreview);
-        key.addEventListener('blur', clearPreview);
-        key.addEventListener('click', function (e) {
-          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-          e.preventDefault();
-          startDial(key, idx);
-        });
-      });
-
-      serviceDialKeys.forEach(function (key) {
-        key.addEventListener('mouseenter', function () {
-          if (!dialing) setLcd('EXT ' + (key.dataset.ext || '00'), key.dataset.summary || key.dataset.title || '');
-        });
-        key.addEventListener('focus', function () {
-          if (!dialing) setLcd('EXT ' + (key.dataset.ext || '00'), key.dataset.summary || key.dataset.title || '');
-        });
-        key.addEventListener('mouseleave', function () {
-          if (!dialing) setLcd(defaultStatus, defaultText);
-        });
-        key.addEventListener('blur', function () {
-          if (!dialing) setLcd(defaultStatus, defaultText);
-        });
-        key.addEventListener('click', function (e) {
-          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-          e.preventDefault();
-          startDial(key, 9);
-        });
-      });
-
-      // Tag filter tabs on the hotel directory
-      var filterButtons = phone.querySelectorAll('.dir-tab');
-      var countEl = document.getElementById('lcd-count');
-      if (filterButtons.length) {
-        filterButtons.forEach(function (button) {
-          button.addEventListener('click', function () {
-            var selected = button.dataset.tag || '';
-            filterButtons.forEach(function (b) {
-              b.setAttribute('aria-pressed', b === button ? 'true' : 'false');
-            });
-            var visible = 0;
-            dialKeys.forEach(function (key) {
-              var item = key.closest('.dial-item');
-              var tags = (key.dataset.tags || '').split(',').filter(Boolean);
-              var match = !selected || tags.indexOf(selected) !== -1;
-              if (item) item.hidden = !match;
-              if (match) visible++;
-            });
-            if (countEl) countEl.textContent = '共 ' + visible + ' 线';
-            if (!dialing) {
-              setLcd(selected ? 'TAG · ' + selected : defaultStatus, selected ? '已筛选「' + selected + '」分机（' + visible + ' 篇）' : defaultText);
-            }
-          });
-        });
-      }
-
-      // Keyboard navigation: 1-9 quick dial, 0 for About, Arrow keys across keypad, Escape to cancel
-      document.addEventListener('keydown', function (e) {
-        var tag = (e.target && e.target.tagName) || '';
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
-
-        if (e.key === 'Escape' && dialing) {
-          resetDialState();
-          return;
-        }
-        if (e.metaKey || e.ctrlKey || e.altKey) return;
-
-        // Number shortcuts 1..9 -> corresponding visible post extension
-        if (/^[1-9]$/.test(e.key)) {
-          var num = parseInt(e.key, 10);
-          var targetKey = dialKeys[num - 1];
-          if (targetKey && !targetKey.closest('.dial-item').hidden) {
-            e.preventDefault();
-            targetKey.focus();
-            startDial(targetKey, num - 1);
-          }
-          return;
-        }
-        if (e.key === '0') {
-          var aboutKey = phone.querySelector('.service-key[data-ext="00"]');
-          if (aboutKey) {
-            e.preventDefault();
-            aboutKey.focus();
-            startDial(aboutKey, 9);
-          }
-          return;
-        }
-        if (e.key === '*') {
-          e.preventDefault();
-          toggleTheme();
-          return;
-        }
-        if (e.key === '#') {
-          var rssKey = phone.querySelector('.service-key[data-ext="rss"]');
-          if (rssKey) {
-            e.preventDefault();
-            rssKey.focus();
-            window.location.href = rssKey.getAttribute('href');
-          }
-          return;
-        }
-
-        // Arrow navigation among visible dial keys
-        var active = document.activeElement;
-        if (active && active.classList && active.classList.contains('dial-key')) {
-          var visibleKeys = dialKeys.filter(function (k) {
-            var li = k.closest('.dial-item');
-            return !li || !li.hidden;
-          });
-          var idx = visibleKeys.indexOf(active);
-          if (idx === -1) return;
-          var cols = window.innerWidth >= 720 ? 2 : 1;
-          var nextIdx = idx;
-          if (e.key === 'ArrowRight') nextIdx = Math.min(visibleKeys.length - 1, idx + 1);
-          else if (e.key === 'ArrowLeft') nextIdx = Math.max(0, idx - 1);
-          else if (e.key === 'ArrowDown') nextIdx = Math.min(visibleKeys.length - 1, idx + cols);
-          else if (e.key === 'ArrowUp') nextIdx = Math.max(0, idx - cols);
-          else return;
-          if (nextIdx !== idx) {
-            e.preventDefault();
-            visibleKeys[nextIdx].focus();
-          }
-        }
-      });
-
-      // Cinema depth parallax (desktop fine pointers only, rAF-smoothed)
-      var deskEl = document.querySelector('.braun-desk');
-      var canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-      if (deskEl && canHover && !prefersReducedMotion()) {
-        var tx = 0, ty = 0, cx = 0, cy = 0, pRunning = false;
-        function tickParallax() {
-          cx += (tx - cx) * 0.075;
-          cy += (ty - cy) * 0.075;
-          document.documentElement.style.setProperty('--px', cx.toFixed(4));
-          document.documentElement.style.setProperty('--py', cy.toFixed(4));
-          if (Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001) {
-            window.requestAnimationFrame(tickParallax);
-          } else {
-            pRunning = false;
-          }
-        }
-        function kickParallax() {
-          if (!pRunning) {
-            pRunning = true;
-            window.requestAnimationFrame(tickParallax);
-          }
-        }
-        window.addEventListener('pointermove', function (e) {
-          if (dialing) { tx = 0; ty = 0; kickParallax(); return; }
-          tx = (e.clientX / window.innerWidth) * 2 - 1;
-          ty = (e.clientY / window.innerHeight) * 2 - 1;
-          kickParallax();
-        }, { passive: true });
-        document.addEventListener('mouseleave', function () {
-          tx = 0; ty = 0; kickParallax();
-        });
-      }
-
-      // Subtle floating dust motes drifting through the warm bedside lamp beam
-      var dustCanvas = document.getElementById('cinema-dust');
-      if (dustCanvas && !prefersReducedMotion()) {
-        var dCtx = dustCanvas.getContext('2d');
-        if (dCtx) {
-          var motes = [];
-          var moteCount = window.innerWidth < 700 ? 14 : 30;
-          var dW = 0, dH = 0, dustRaf = null;
-          function resizeDust() {
-            var dpr = Math.min(window.devicePixelRatio || 1, 2);
-            dW = window.innerWidth;
-            dH = window.innerHeight;
-            dustCanvas.width = Math.floor(dW * dpr);
-            dustCanvas.height = Math.floor(dH * dpr);
-            dCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          }
-          function initMotes() {
-            motes = [];
-            for (var i = 0; i < moteCount; i++) {
-              motes.push({
-                x: Math.random() * dW,
-                y: Math.random() * dH,
-                r: 0.7 + Math.random() * 1.9,
-                vx: 0.06 + Math.random() * 0.14,
-                vy: -0.05 - Math.random() * 0.12,
-                a: 0.12 + Math.random() * 0.24,
-                p: Math.random() * Math.PI * 2,
-                ps: 0.006 + Math.random() * 0.012
-              });
-            }
-          }
-          function drawDust() {
-            if (document.hidden) { dustRaf = null; return; }
-            dCtx.clearRect(0, 0, dW, dH);
-            var isDark = document.documentElement.dataset.theme === 'dark';
-            for (var i = 0; i < motes.length; i++) {
-              var m = motes[i];
-              m.x += m.vx;
-              m.y += m.vy;
-              m.p += m.ps;
-              if (m.x > dW + 10) m.x = -10;
-              if (m.y < -10) m.y = dH + 10;
-              // Concentrate visibility inside the upper-left warm bedside light beam
-              var bx = m.x / (dW || 1);
-              var by = m.y / (dH || 1);
-              var beam = Math.max(0.18, 1.0 - Math.hypot(bx - 0.28, by - 0.30) * 1.15);
-              var alpha = m.a * beam * (0.65 + 0.35 * Math.sin(m.p));
-              dCtx.beginPath();
-              dCtx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-              dCtx.fillStyle = isDark
-                ? 'rgba(255, 224, 184, ' + (alpha * 0.95).toFixed(3) + ')'
-                : 'rgba(255, 248, 232, ' + (alpha * 0.85).toFixed(3) + ')';
-              dCtx.fill();
-            }
-            dustRaf = window.requestAnimationFrame(drawDust);
-          }
-          resizeDust();
-          initMotes();
-          drawDust();
-          window.addEventListener('resize', resizeDust, { passive: true });
-          document.addEventListener('visibilitychange', function () {
-            if (!document.hidden && !dustRaf) dustRaf = window.requestAnimationFrame(drawDust);
-          });
-        }
-      }
-    }
-
-    // 3. Reading progress hairline on article pages
+    // 2. Reading progress hairline on article pages
     var progressBar = document.querySelector('.reading-progress-bar');
     if (progressBar) {
       var ticking = false;
@@ -508,7 +136,7 @@
       updateProgress();
     }
 
-    // 4. Copy button for code blocks
+    // 3. Copy button for code blocks
     var copyButtons = document.querySelectorAll('.code-copy');
     copyButtons.forEach(function (button) {
       button.addEventListener('click', function () {

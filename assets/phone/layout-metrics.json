@@ -1,13 +1,538 @@
 {
-  "res_w": 1600,
-  "res_h": 1460,
-  "y_top_cut": 712,
-  "y_bot_cut": 1143,
-  "top_h": 712,
-  "mid_h": 431,
-  "bot_h": 317,
-  "well_left_pct": 23.315,
-  "well_right_pct": 23.315,
-  "chassis_left_pct": 17.697,
-  "chassis_right_pct": 17.697
+  "card_logic_w": 720,
+  "card_logic_h": 480,
+  "views": {
+    "desktop": {
+      "res_w": 1920,
+      "res_h": 1120,
+      "card_matrix3d": [
+        1.001362,
+        -0.1151738,
+        0,
+        4.9199e-05,
+        0.05760754,
+        0.86550288,
+        0,
+        -0.0001409585,
+        0,
+        0,
+        1,
+        0,
+        649.05,
+        437.92,
+        0,
+        1
+      ],
+      "card_corners_px": [
+        [
+          649.05,
+          437.92
+        ],
+        [
+          1323.16,
+          342.85
+        ],
+        [
+          1444.24,
+          796.1
+        ],
+        [
+          725.81,
+          915.29
+        ]
+      ],
+      "lamp_pct": {
+        "left": 32.0833,
+        "top": 23.0357,
+        "width": 11.0417,
+        "height": 18.9286
+      },
+      "keys": [
+        {
+          "index": 0,
+          "label": "1",
+          "center_pct": [
+            46.7844,
+            40.4723
+          ],
+          "press_delta_pct": [
+            -0.0292,
+            0.4304
+          ],
+          "patch_pct": {
+            "left": 42.8125,
+            "top": 34.7321,
+            "width": 8.3333,
+            "height": 13.5714
+          }
+        },
+        {
+          "index": 1,
+          "label": "2",
+          "center_pct": [
+            52.3828,
+            39.0946
+          ],
+          "press_delta_pct": [
+            -0.051,
+            0.433
+          ],
+          "patch_pct": {
+            "left": 48.3333,
+            "top": 33.3929,
+            "width": 8.3333,
+            "height": 13.5714
+          }
+        },
+        {
+          "index": 2,
+          "label": "3",
+          "center_pct": [
+            57.9193,
+            37.7313
+          ],
+          "press_delta_pct": [
+            -0.0724,
+            0.4366
+          ],
+          "patch_pct": {
+            "left": 53.8542,
+            "top": 32.0536,
+            "width": 8.3333,
+            "height": 13.5714
+          }
+        },
+        {
+          "index": 3,
+          "label": "4",
+          "center_pct": [
+            47.7891,
+            49.158
+          ],
+          "press_delta_pct": [
+            -0.0333,
+            0.4018
+          ],
+          "patch_pct": {
+            "left": 43.8021,
+            "top": 43.3929,
+            "width": 8.3333,
+            "height": 13.5714
+          }
+        },
+        {
+          "index": 4,
+          "label": "5",
+          "center_pct": [
+            53.4635,
+            47.7116
+          ],
+          "press_delta_pct": [
+            -0.0563,
+            0.4054
+          ],
+          "patch_pct": {
+            "left": 49.4271,
+            "top": 41.9643,
+            "width": 8.3333,
+            "height": 13.5714
+          }
+        },
+        {
+          "index": 5,
+          "label": "6",
+          "center_pct": [
+            59.0745,
+            46.2804
+          ],
+          "press_delta_pct": [
+            -0.0781,
+            0.408
+          ],
+          "patch_pct": {
+            "left": 55.0,
+            "top": 40.5357,
+            "width": 8.3333,
+            "height": 13.5714
+          }
+        },
+        {
+          "index": 6,
+          "label": "7",
+          "center_pct": [
+            48.8234,
+            58.1045
+          ],
+          "press_delta_pct": [
+            -0.038,
+            0.3705
+          ],
+          "patch_pct": {
+            "left": 44.7917,
+            "top": 52.3214,
+            "width": 8.3333,
+            "height": 13.5714
+          }
+        },
+        {
+          "index": 7,
+          "label": "8",
+          "center_pct": [
+            54.5766,
+            56.5848
+          ],
+          "press_delta_pct": [
+            -0.0615,
+            0.375
+          ],
+          "patch_pct": {
+            "left": 50.5208,
+            "top": 50.8036,
+            "width": 8.3333,
+            "height": 13.5714
+          }
+        },
+        {
+          "index": 8,
+          "label": "9",
+          "center_pct": [
+            60.2646,
+            55.0821
+          ],
+          "press_delta_pct": [
+            -0.0844,
+            0.3786
+          ],
+          "patch_pct": {
+            "left": 56.1979,
+            "top": 49.2857,
+            "width": 8.3333,
+            "height": 13.5714
+          }
+        },
+        {
+          "index": 9,
+          "label": "*",
+          "center_pct": [
+            49.8891,
+            67.3223
+          ],
+          "press_delta_pct": [
+            -0.0432,
+            0.3375
+          ],
+          "patch_pct": {
+            "left": 45.8854,
+            "top": 61.5179,
+            "width": 8.3333,
+            "height": 13.5714
+          }
+        },
+        {
+          "index": 10,
+          "label": "0",
+          "center_pct": [
+            55.7234,
+            65.7268
+          ],
+          "press_delta_pct": [
+            -0.0672,
+            0.3429
+          ],
+          "patch_pct": {
+            "left": 51.6667,
+            "top": 59.9107,
+            "width": 8.3333,
+            "height": 13.5714
+          }
+        },
+        {
+          "index": 11,
+          "label": "#",
+          "center_pct": [
+            61.4901,
+            64.1491
+          ],
+          "press_delta_pct": [
+            -0.0906,
+            0.3473
+          ],
+          "patch_pct": {
+            "left": 57.3958,
+            "top": 58.3036,
+            "width": 8.3333,
+            "height": 13.5714
+          }
+        }
+      ]
+    },
+    "mobile": {
+      "res_w": 1080,
+      "res_h": 1040,
+      "card_matrix3d": [
+        0.99135937,
+        -0.08713393,
+        0,
+        3.69299e-05,
+        0.06203969,
+        0.94615321,
+        0,
+        -0.0001195939,
+        0,
+        0,
+        1,
+        0,
+        217.03,
+        396.84,
+        0,
+        1
+      ],
+      "card_corners_px": [
+        [
+          217.03,
+          396.84
+        ],
+        [
+          906.7,
+          325.45
+        ],
+        [
+          991.13,
+          813.32
+        ],
+        [
+          261.84,
+          902.82
+        ]
+      ],
+      "lamp_pct": {
+        "left": 21.4815,
+        "top": 25.8654,
+        "width": 10.9259,
+        "height": 11.3462
+      },
+      "keys": [
+        {
+          "index": 0,
+          "label": "1",
+          "center_pct": [
+            36.2185,
+            40.0404
+          ],
+          "press_delta_pct": [
+            0.0333,
+            0.3106
+          ],
+          "patch_pct": {
+            "left": 28.5185,
+            "top": 35.0962,
+            "width": 16.2963,
+            "height": 11.9231
+          }
+        },
+        {
+          "index": 1,
+          "label": "2",
+          "center_pct": [
+            53.0694,
+            38.2038
+          ],
+          "press_delta_pct": [
+            -0.0667,
+            0.3192
+          ],
+          "patch_pct": {
+            "left": 45.1852,
+            "top": 33.2692,
+            "width": 16.2963,
+            "height": 11.9231
+          }
+        },
+        {
+          "index": 2,
+          "label": "3",
+          "center_pct": [
+            69.6907,
+            36.3933
+          ],
+          "press_delta_pct": [
+            -0.1648,
+            0.3279
+          ],
+          "patch_pct": {
+            "left": 61.6667,
+            "top": 31.4423,
+            "width": 16.2963,
+            "height": 11.9231
+          }
+        },
+        {
+          "index": 3,
+          "label": "4",
+          "center_pct": [
+            37.575,
+            52.9308
+          ],
+          "press_delta_pct": [
+            0.0259,
+            0.2365
+          ],
+          "patch_pct": {
+            "left": 29.8148,
+            "top": 47.8846,
+            "width": 16.2963,
+            "height": 11.9231
+          }
+        },
+        {
+          "index": 4,
+          "label": "5",
+          "center_pct": [
+            54.6861,
+            50.975
+          ],
+          "press_delta_pct": [
+            -0.0778,
+            0.2471
+          ],
+          "patch_pct": {
+            "left": 46.8519,
+            "top": 45.8654,
+            "width": 16.2963,
+            "height": 11.9231
+          }
+        },
+        {
+          "index": 5,
+          "label": "6",
+          "center_pct": [
+            71.5593,
+            49.0471
+          ],
+          "press_delta_pct": [
+            -0.1787,
+            0.2567
+          ],
+          "patch_pct": {
+            "left": 63.5185,
+            "top": 43.9423,
+            "width": 16.2963,
+            "height": 11.9231
+          }
+        },
+        {
+          "index": 6,
+          "label": "7",
+          "center_pct": [
+            38.9759,
+            66.2433
+          ],
+          "press_delta_pct": [
+            0.0176,
+            0.1587
+          ],
+          "patch_pct": {
+            "left": 31.2037,
+            "top": 61.0577,
+            "width": 16.2963,
+            "height": 11.9231
+          }
+        },
+        {
+          "index": 7,
+          "label": "8",
+          "center_pct": [
+            56.3546,
+            64.1606
+          ],
+          "press_delta_pct": [
+            -0.0889,
+            0.1702
+          ],
+          "patch_pct": {
+            "left": 48.4259,
+            "top": 59.0385,
+            "width": 16.2963,
+            "height": 11.9231
+          }
+        },
+        {
+          "index": 8,
+          "label": "9",
+          "center_pct": [
+            73.488,
+            62.1087
+          ],
+          "press_delta_pct": [
+            -0.1935,
+            0.1808
+          ],
+          "patch_pct": {
+            "left": 65.463,
+            "top": 56.9231,
+            "width": 16.2963,
+            "height": 11.9231
+          }
+        },
+        {
+          "index": 9,
+          "label": "*",
+          "center_pct": [
+            40.4231,
+            79.9981
+          ],
+          "press_delta_pct": [
+            0.0093,
+            0.074
+          ],
+          "patch_pct": {
+            "left": 32.6852,
+            "top": 74.7115,
+            "width": 16.2963,
+            "height": 11.9231
+          }
+        },
+        {
+          "index": 10,
+          "label": "0",
+          "center_pct": [
+            58.0787,
+            77.7817
+          ],
+          "press_delta_pct": [
+            -0.1019,
+            0.0875
+          ],
+          "patch_pct": {
+            "left": 50.1852,
+            "top": 72.5,
+            "width": 16.2963,
+            "height": 11.9231
+          }
+        },
+        {
+          "index": 11,
+          "label": "#",
+          "center_pct": [
+            75.4806,
+            75.5981
+          ],
+          "press_delta_pct": [
+            -0.2083,
+            0.101
+          ],
+          "patch_pct": {
+            "left": 67.4074,
+            "top": 70.3846,
+            "width": 16.2963,
+            "height": 11.9231
+          }
+        }
+      ]
+    }
+  },
+  "edge_bg": {
+    "light": "#b7b2a8",
+    "dark": "#403d3b"
+  }
 }
