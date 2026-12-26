@@ -36,11 +36,6 @@
   --card-rule: rgba(21, 19, 17, 0.28);
   --card-accent: #b83600;
 
-  /* Dial curtain transition */
-  --curtain-bg: rgba(20, 18, 16, 0.90);
-  --curtain-ink: #f5f0e6;
-  --curtain-sub: rgba(245, 240, 230, 0.72);
-
   --code-bg: #e7e1d5;
   --code-ink: #1d1b18;
 
@@ -82,10 +77,6 @@
   --card-muted: #342f28;
   --card-rule: rgba(20, 18, 16, 0.32);
   --card-accent: #b83600;
-
-  --curtain-bg: rgba(9, 10, 12, 0.94);
-  --curtain-ink: #f5f0e6;
-  --curtain-sub: rgba(245, 240, 230, 0.72);
 
   --code-bg: #1c1e23;
   --code-ink: #ece6db;
@@ -337,40 +328,206 @@ main { flex: 1 0 auto; }
   display: none;
 }
 
-/* Real 3D lifted handset + stretched continuous coiled cord overlay */
+/* The second Cycles exposure includes the stretched cord and the cradle shadow. */
 .stage-lifted {
-  opacity: 0;
-  transition: opacity 170ms var(--ease-out);
-  will-change: opacity;
   z-index: 2;
+  opacity: 0;
+  transition: opacity 115ms 55ms ease-in;
 }
-.phone-stage.is-dialing .stage-lifted {
+.off-hook .stage-lifted { opacity: 1; transition: opacity 85ms ease-in; }
+
+/* Move only the handset area, keeping the dial plate and lamp registered. */
+.receiver-travel {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: url('/phone/phone-desktop-lifted-light.webp') center / 100% 100%;
+  mask-image: linear-gradient(173.5deg, #000 26%, transparent 31%);
+  opacity: 0;
+  transform: translateY(5.7%);
+  transition: transform 200ms ease-in, opacity 50ms 150ms ease;
+}
+[data-theme="dark"] .receiver-travel { background-image: url('/phone/phone-desktop-lifted-dark.webp'); }
+.off-hook .receiver-travel {
+  transform: none;
   opacity: 1;
+  transition: transform 240ms var(--ease-out), opacity 45ms;
 }
 
-/* Localized ruby message-waiting lamp subtle breath (rich dark cherry at rest) */
+#handset, #message-lamp {
+  position: absolute;
+  z-index: 9;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#handset {
+  left: 29%;
+  top: 10%;
+  width: 42%;
+  height: 16%;
+  transform: rotate(-6.5deg);
+  transition: transform 170ms ease-out;
+  cursor: grab;
+}
+.off-hook #handset {
+  transform: translateY(-33%) rotate(-6.5deg);
+  cursor: grabbing;
+}
+#message-lamp {
+  left: 37.6%;
+  top: 33.2%;
+  width: max(4cqw, 44px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+#message-lamp::after {
+  content: "MESSAGE WAITING";
+  position: absolute;
+  left: calc(50% + 2.2cqw);
+  top: 40%;
+  color: #572c21;
+  white-space: nowrap;
+  font: 700 0.69cqw/1 var(--mono);
+  letter-spacing: .095em;
+  transform: rotate(-7.5deg);
+  transform-origin: left;
+  pointer-events: none;
+}
+#message-lamp::before {
+  content: "";
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 3.1cqw;
+  height: 3.5cqw;
+  background: radial-gradient(ellipse, #360704bb 24%, #3d0c0a90 53%, transparent 72%);
+  transition: opacity 220ms;
+}
+:is(.has-messages, .is-dialing) #message-lamp::before { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .has-messages .phone-stage:not(.is-dialing, .out-of-view) #message-lamp::before {
+    animation: lamp-shade 3.6s ease-in-out infinite;
+  }
+}
+@keyframes lamp-shade {
+  0%, 100% { opacity: .65; }
+  48% { opacity: 0; }
+}
+.phone-stage.is-dialing #message-lamp::before {
+  opacity: 1;
+  background: radial-gradient(ellipse, #ff5a12 2%, #ff1908a1 38%, #ff1e092e 66%, transparent 73%);
+  box-shadow: 0 2px 30px #ff2f085c;
+  border-radius: 50%;
+}
 .stage-lamp {
+  z-index: 12;
   position: absolute;
   pointer-events: none;
   mix-blend-mode: screen;
-  opacity: 0.36;
-  animation: lamp-breathe 4.4s ease-in-out infinite;
-  will-change: opacity;
+  filter: grayscale(1) sepia(1) saturate(9) hue-rotate(-38deg);
+  opacity: 0;
 }
+.has-messages .stage-lamp {
+  opacity: 0.82;
+  animation: lamp-breathe 3.6s ease-in-out infinite;
+}
+.out-of-view .stage-lamp { animation-play-state: paused; }
 .phone-stage.is-dialing .stage-lamp {
-  opacity: 0.96;
-  animation: lamp-dial 0.34s ease-in-out infinite;
+  opacity: 1;
+  animation: none;
+}
+@keyframes lamp-breathe {
+  0%, 100% { opacity: 0.14; }
+  48% { opacity: 0.97; }
 }
 
-@keyframes lamp-breathe {
-  0%, 100% { opacity: 0.44; }
-  45% { opacity: 0.22; }
-  70% { opacity: 0.50; }
+/* Sample the same strip of the live exposure, feathered at both cord sockets. */
+.cord {
+  --rest: url('/phone/phone-desktop-light.webp');
+  --lift: url('/phone/phone-desktop-lifted-light.webp');
+  position: absolute;
+  z-index: 3;
+  left: 22%;
+  top: 22%;
+  width: 10%;
+  height: 51%;
+  background: var(--rest) -22cqw -22cqh / 100cqw 100cqh;
+  clip-path: polygon(0 0, 59% 0, 100% 100%, 0 100%);
+  mask-image: linear-gradient(transparent, black 19%, black 78%, transparent);
+  transform-origin: 50% 90%;
 }
-@keyframes lamp-dial {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.45; }
+[data-theme="dark"] .cord {
+  --rest: url('/phone/phone-desktop-dark.webp');
+  --lift: url('/phone/phone-desktop-lifted-dark.webp');
 }
+.cord::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  background-image: var(--lift);
+  opacity: 0;
+  transform-origin: 50% 95%;
+  transform: translateX(0.7cqw) scaleY(.88);
+  transition: transform 190ms ease-in, opacity 65ms 110ms;
+}
+.off-hook .cord::after {
+  opacity: 1;
+  transform: none;
+  transition: transform 250ms var(--ease-out), opacity 55ms;
+}
+
+.light-pool, .desk-shadow, .phone-stage::after {
+  position: absolute;
+  pointer-events: none;
+  transition: transform 420ms ease-out, opacity 320ms ease;
+  z-index: 10;
+}
+.light-pool {
+  inset: -24% 15% 0 -20%;
+  background: radial-gradient(ellipse at center, #fff1ce47, transparent 51%);
+  mix-blend-mode: soft-light;
+}
+[data-theme="dark"] .light-pool {
+  background: radial-gradient(ellipse at center, #ffcb8024, transparent 56%);
+  mix-blend-mode: screen;
+}
+.desk-shadow {
+  inset: 10% -24% -28% 28%;
+  background: radial-gradient(ellipse at center, #150d071c, transparent 65%);
+}
+.phone-stage::after {
+  content: "";
+  inset: 0;
+  opacity: 0;
+  background: #100d0a;
+}
+.is-dialing::after { opacity: 0.32; }
+.is-dialing .light-pool { opacity: 0; }
+.number-window { display: none; }
+#line-status {
+  position: fixed;
+  left: 50%;
+  top: 0;
+  line-height: var(--nav-height);
+  transform: translateX(-50%);
+  z-index: 41;
+  pointer-events: none;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font-size: 0.82rem;
+  color: var(--ink);
+  font-weight: 550;
+  max-width: 32vw;
+}
+
 
 /* ==========================================================================
    DESKTOP PERSPECTIVE PRINTED PAPER CARD (exact homography matrix3d)
@@ -459,7 +616,7 @@ main { flex: 1 0 auto; }
   min-width: 24px;
 }
 
-.card-entry.is-accent .entry-num,
+.card-entry.is-unread .entry-num,
 .card-entry:hover .entry-num,
 .card-entry.is-paired .entry-num {
   color: var(--card-accent);
@@ -686,7 +843,7 @@ main { flex: 1 0 auto; }
   line-height: 1;
   color: rgba(247, 243, 234, 0.94);
   text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
-  transition: transform 70ms ease, color 120ms ease;
+  transition: transform 155ms cubic-bezier(.2, 1.5, .5, 1), color 120ms ease;
   pointer-events: none;
   transform: rotate(-7deg);
 }
@@ -730,8 +887,8 @@ main { flex: 1 0 auto; }
 
 .legend-dot {
   position: absolute;
-  top: -5px;
-  right: -8px;
+  top: -3px;
+  right: -9px;
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -843,8 +1000,8 @@ main { flex: 1 0 auto; }
   flex-shrink: 0;
 }
 
-.mob-entry.is-accent .mob-badge {
-  background: var(--accent);
+.mob-entry.is-unread .mob-badge {
+  background: #b53600;
   color: #fff;
 }
 
@@ -1090,75 +1247,35 @@ main { flex: 1 0 auto; }
   color: var(--ledger-muted);
 }
 
-/* ==========================================================================
-   DIAL INTERTITLE TRANSITION (reduced-motion skips straight to href)
-   ========================================================================== */
-
+/* A soft-edged shadow crosses the desk into the same shade as the article veil. */
 .dial-curtain {
   position: fixed;
   inset: 0;
-  z-index: 95;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem;
-  background: var(--curtain-bg);
-  opacity: 0;
-  visibility: hidden;
   pointer-events: none;
-  transition: opacity 280ms var(--ease-out), visibility 280ms;
+  z-index: 95;
+  overflow: hidden;
 }
-
-.dial-curtain.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
-
-.curtain-bar {
+.dial-curtain::before {
+  content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  height: clamp(2.4rem, 9vh, 5rem);
-  background: #07080a;
-  transition: transform 340ms var(--ease-out);
+  inset: 0 -45%;
+  transform: translateX(-100%);
+  background: linear-gradient(109deg, #141210 66%, transparent 91%);
 }
-.curtain-bar-top { top: 0; transform: translateY(-100%); }
-.curtain-bar-bot { bottom: 0; transform: translateY(100%); }
-.dial-curtain.is-open .curtain-bar-top,
-.dial-curtain.is-open .curtain-bar-bot { transform: translateY(0); }
-
-.curtain-card {
-  position: relative;
-  z-index: 2;
-  max-width: 32rem;
-  width: 100%;
-  text-align: center;
-  color: var(--curtain-ink);
+.dial-curtain.is-open::before {
+  transform: translateX(0);
+  transition: transform 520ms 300ms cubic-bezier(.45, 0, .42, 1);
 }
-.curtain-ext {
-  font-family: var(--mono);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  color: var(--accent-bright);
+body.connected::after {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: #141210;
+  animation: connect 370ms ease-out forwards;
 }
-.curtain-rule {
-  width: 8rem;
-  height: 1px;
-  margin: 0.8rem auto 0.9rem;
-  background: var(--accent-bright);
-}
-.curtain-title {
-  font-family: var(--serif);
-  font-size: clamp(1.6rem, 4vw, 2.3rem);
-  font-weight: 500;
-  line-height: 1.25;
-  color: var(--curtain-ink);
-}
-.curtain-sub {
-  margin-top: 0.9rem;
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  color: var(--curtain-sub);
-}
+@keyframes connect { to { opacity: 0; visibility: hidden; } }
 
 /* ==========================================================================
    ARTICLE, ABOUT & 404 PAGES
@@ -1253,9 +1370,160 @@ body.page-404 .site-footer {
 .footer-rss, .footer-top { display: inline-flex; align-items: center; gap: 0.35rem; }
 .footer-rss:hover, .footer-top:hover { color: var(--ink); }
 
+#sound-toggle:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  cursor: pointer;
+  border: none;
+  color: var(--ink);
+  background: transparent;
+  font: inherit;
+  white-space: nowrap;
+}
+#sound-toggle:hover { color: var(--accent); }
+#sound-toggle[aria-pressed="true"] .speaker-off,
+#sound-toggle[aria-pressed="false"] .speaker-on { display: none; }
+#sound-toggle[aria-pressed="true"] svg { color: var(--accent); }
+
+.phone-scene:not(.has-messages) .lamp-dot { background: var(--line-strong); }
+.key-post:not(.is-unread) .legend-dot { display: none; }
+.is-unread .legend-dot {
+  background: #ff6225;
+  box-shadow: 0 1px 2px #0008, 0 1px 5px #ff501eb3;
+}
+.is-unread .ledger-ext::after {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 6px;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: currentColor;
+}
+.card-entry, .card-service {
+  position: relative;
+  transition: transform 140ms var(--ease-out), box-shadow 100ms, background-color 100ms;
+}
+.card-entry::after, .card-service::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: #ed5107;
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 100ms ease-out;
+}
+:is(.card-entry, .card-service).is-pressed::after { transform: scaleX(1); }
+:is(.card-entry, .card-service).is-pressed {
+  transform: translateY(1.4px) scale(.988);
+  box-shadow: inset 1px 3px 6px #40200933;
+  background: #b849001c;
+}
+:is(.mob-entry, .mob-svc, .ledger-link).is-pressed {
+  box-shadow: inset 0 -2px var(--accent), inset 0 2px 4px #28160021;
+}
+.key-hit.is-pressed .key-legend { transition-duration: 56ms; text-shadow: none; }
+.key-down-patch { transition: opacity 100ms ease-out; }
+.key-down-patch.is-down { transition-duration: 50ms; }
+.off-hook .card-nameplate { font-size: 18px; }
+@media (max-width: 760px) {
+  .site-header-inner { gap: 0.2rem; }
+  .site-header nav { gap: 0; }
+  .site-header nav a { padding: 0 0.5rem; }
+  #sound-toggle:not([hidden]) { min-width: 44px; padding: 0; }
+  #sound-toggle span { display: none; }
+  #handset { top: 6%; left: 12%; width: 77%; height: 18%; transform: rotate(-5deg); }
+  .off-hook #handset { transform: translateY(-32%) rotate(-5deg); }
+  #message-lamp { left: 27%; top: 32.1%; }
+  #message-lamp::before { width: 5.8cqw; height: 6.7cqw; }
+  #message-lamp::after {
+    left: calc(50% + 4cqw);
+    font-size: 1.65cqw;
+    transform: rotate(-6deg);
+  }
+  .receiver-travel {
+    background-image: url('/phone/phone-mobile-lifted-light.webp');
+    mask-image: linear-gradient(175deg, #000 20%, transparent 27%);
+  }
+  [data-theme="dark"] .receiver-travel { background-image: url('/phone/phone-mobile-lifted-dark.webp'); }
+  #line-status {
+    top: auto;
+    left: auto;
+    right: 0.95rem;
+    transform: none;
+    position: absolute;
+    margin-top: 0.75rem;
+    line-height: 1.8rem;
+    max-width: 55vw;
+    font-size: 0.8rem;
+    color: var(--ledger-ink);
+  }
+  #line-status:not(:empty) + .mobile-directory .mob-note { visibility: hidden; }
+  .cord {
+    --rest: url('/phone/phone-mobile-light.webp');
+    --lift: url('/phone/phone-mobile-lifted-light.webp');
+    left: 0;
+    top: 18%;
+    width: 16%;
+    height: 56%;
+    background-position: 0 -18cqh;
+    clip-path: polygon(0 0, 70% 0, 100% 100%, 0 100%);
+  }
+  [data-theme="dark"] .cord {
+    --rest: url('/phone/phone-mobile-dark.webp');
+    --lift: url('/phone/phone-mobile-lifted-dark.webp');
+  }
+  .number-window {
+    position: absolute;
+    z-index: 5;
+    display: grid;
+    place-items: center;
+    left: 22.3%;
+    top: 38.7%;
+    width: 7.8%;
+    transform: rotate(-6deg);
+    font: 700 2.1cqw/1.3 var(--mono);
+    letter-spacing: 0.08em;
+    color: #40352b;
+  }
+  .number-window b {
+    width: 100%;
+    padding: 0.45cqw 0;
+    background: #3d362f;
+    color: #f8ddad;
+    box-shadow: inset 1px 2px 3px #160c03b0, 0 1px 1px #fff8;
+    border-radius: 1px;
+    font-size: 3.35cqw;
+    text-align: center;
+  }
+  .keypad-mobile .legend-dot { width: 4px; height: 4px; top: 0; right: -5px; }
+}
+@media (max-width: 350px) {
+  .brand-mark { display: none; }
+  .site-header nav a { padding: 0 0.34rem; }
+  .brand { font-size: 0.85rem; }
+}
+
 /* ---------- Reduced Motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .stage-lamp, body.connected::after { animation: none !important; }
+  body.connected::after, .dial-curtain, .light-pool, .desk-shadow { display: none; }
+  .phone-stage .stage-lifted, .phone-stage .receiver-travel, .phone-stage .cord::after { display: none; }
+  .off-hook #handset { transform: rotate(-6deg); }
+  .off-hook .card-nameplate { font-size: 15px; }
+  .phone-stage .key-down-patch { display: none; }
+  .phone-stage .keypad-layer .key-hit .key-legend { transform: rotate(-6deg); }
+  .key-hit.is-pressed .legend-num { color: #ff9456; }
+  :is(.card-entry, .card-service).is-pressed { transform: none; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

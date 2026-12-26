@@ -15,6 +15,8 @@
 <link rel="canonical" href="https://wangzehong111.github.io/about/">
 <link rel="alternate" type="application/rss+xml" title="Hammer 的博客" href="/feed.xml">
 <link rel="stylesheet" href="/style.css">
+<link rel="modulepreload" href="/line.js">
+<script type="module" src="/telephone.js"></script>
 <script>
   (function () {
     var t = null;
@@ -41,6 +43,14 @@
     <nav aria-label="主导航">
       <a href="/">文章</a>
         <a href="/about/" aria-current="page">关于</a>
+      <button id="sound-toggle" type="button" aria-label="声音，电话音效和中文报号" aria-pressed="false" hidden>
+        <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 7h3l5-4v14l-5-4H2z"/>
+          <path class="speaker-on" d="M13 7a4.5 4.5 0 0 1 0 6M15.5 4.5a8 8 0 0 1 0 11"/>
+          <path class="speaker-off" d="m13 8 4 4m0-4-4 4"/>
+        </svg>
+        <span>声音</span>
+      </button>
       <button id="theme-toggle" type="button" aria-label="切换浅色或深色主题" title="切换主题">
         <svg class="icon-sun" width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
     <circle cx="10" cy="10" r="3.5" stroke="currentColor" stroke-width="1.6"/>

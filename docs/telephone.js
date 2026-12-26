@@ -1,0 +1,425 @@
+import { announce, play, setSound, silence } from './line.js';
+
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const sound = document.querySelector('#sound-toggle');
+const stage = document.querySelector('#phone-stage');
+const plainClick = e => !e.button && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+const fmt = n => String(n).padStart(2, '0');
+const esc = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+  .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+
+// Read flags are per slug, independent of sorting, filtering and concurrent tabs.
+function get(key) {
+  try { return localStorage.getItem('phone.' + key); } catch { return null; }
+}
+function save(key, value) {
+  try { localStorage.setItem('phone.' + key, value); } catch {}
+}
+function handoff(value) {
+  try { sessionStorage.setItem('phone.transfer', JSON.stringify(value)); } catch {}
+}
+function takeTransfer() {
+  try {
+    const data = JSON.parse(sessionStorage.getItem('phone.transfer'));
+    sessionStorage.removeItem('phone.transfer');
+    if (data?.path === location.pathname && Date.now() - data.time < 15000) return data;
+  } catch {}
+}
+
+function syncSound(on = (get('sound') ?? (reduced.matches ? 'off' : 'on')) === 'on') {
+  setSound(on);
+  sound.hidden = false;
+  sound.setAttribute('aria-pressed', String(on));
+  sound.title = (on ? '关闭' : '开启') + '电话音效和中文报号';
+  sound.querySelector('span').textContent = on ? '声音开' : '声音关';
+}
+sound.addEventListener('click', () => {
+  const on = sound.getAttribute('aria-pressed') !== 'true';
+  save('sound', on ? 'on' : 'off');
+  syncSound(on);
+  if (on) play('message');
+});
+window.addEventListener('storage', e => {
+  if (!e.key || e.key === 'phone.sound') syncSound();
+});
+window.addEventListener('pageshow', e => { if (e.persisted) syncSound(); });
+reduced.addEventListener('change', () => syncSound());
+syncSound();
+
+if (stage) setupPhone();
+else setupReading();
+
+function setupReading() {
+  const slug = document.querySelector('.post').dataset.slug;
+  function markRead() {
+    if (!slug || document.hidden) return;
+    save('read.' + slug, '1');
+    save('last', slug);
+  }
+  markRead();
+  window.addEventListener('pageshow', markRead);
+  document.addEventListener('visibilitychange', markRead);
+
+  // Speak in the receiving document so navigation never waits for or cuts off the voice.
+  const transfer = takeTransfer();
+  if (transfer) {
+    document.body.classList.add('connected');
+    if (slug && transfer.sound) announce(transfer.ext, document.querySelector('h1').textContent);
+  }
+  document.addEventListener('click', e => {
+    const link = e.target.closest('a[href="/"]');
+    if (!link || !plainClick(e)) return;
+    silence();
+    play('hang');
+    handoff({ path: '/', time: Date.now() });
+    if (sound.getAttribute('aria-pressed') === 'true') {
+      e.preventDefault();
+      setTimeout(() => location.assign(link.href), 135);
+    }
+  });
+}
+
+function setupPhone() {
+  const data = document.querySelector('#posts-data');
+  const { pageSize, digits, subs, renderWidth } = JSON.parse(document.querySelector('#phone-config').textContent);
+  const handset = document.querySelector('#handset');
+  const lamp = document.querySelector('#message-lamp');
+  const plate = document.querySelector('#card-nameplate-text');
+  const number = document.querySelector('.number-window b');
+  const status = document.querySelector('#line-status');
+  const wing = document.querySelector('#card-right-wing');
+  const services = wing.innerHTML;
+  const cord = stage.querySelector('.cord');
+  const selector = '[data-key-idx], [data-pair-slot], [data-pair-key]';
+  const indexOf = el => Number(el.dataset.keyIdx ?? el.dataset.pairSlot ?? el.dataset.pairKey);
+  let posts, group, pages, unread;
+  let page = 0, tag = '', state = 'idle';
+  let idleLabel = plate.textContent;
+  let callTimer, releaseTimer, noticeTimer;
+
+  // The card's perspective matrix uses the original Blender render coordinates.
+  const alignCard = () => stage.style.setProperty('--stage-scale', stage.clientWidth / renderWidth);
+  alignCard();
+  if ('ResizeObserver' in window) new ResizeObserver(alignCard).observe(stage);
+  else window.addEventListener('resize', alignCard);
+
+  function readPosts() {
+    posts = JSON.parse(data.textContent).map((post, i) => ({ ...post, ext: fmt(i + 1) }));
+    page = 0;
+    tag = '';
+    render();
+  }
+
+  function render() {
+    const filtered = tag ? posts.filter(p => p.tags?.includes(tag)) : posts;
+    pages = Math.max(1, Math.ceil(filtered.length / pageSize));
+    page = Math.max(0, Math.min(page, pages - 1));
+    group = filtered.slice(page * pageSize, (page + 1) * pageSize);
+    idleLabel = pages > 1 ? 'GROUP ' + (page + 1) + ' / ' + pages : 'HAMMER · SUITE';
+    if (state === 'idle') plate.textContent = idleLabel;
+
+    // Reuse the original Blender hit positions and travel vectors in both views.
+    stage.querySelectorAll('[data-slot]').forEach(old => {
+      const i = Number(old.dataset.slot);
+      const p = group[i];
+      const hit = document.createElement(p ? 'a' : 'button');
+      hit.className = 'key-hit ' + (p ? 'key-post' : 'key-vacant');
+      hit.dataset.keyIdx = hit.dataset.slot = i;
+      hit.style.cssText = old.style.cssText;
+      if (p) {
+        hit.href = '/posts/' + p.slug + '/';
+        hit.dataset.ext = p.ext;
+        hit.dataset.title = p.title;
+      } else {
+        hit.type = 'button';
+        hit.setAttribute('aria-label', '空号分机 ' + digits[i]);
+      }
+      hit.innerHTML = '<span aria-hidden="true" class="key-legend' + (p ? '' : ' legend-vacant')
+        + '"><span class="legend-num">' + digits[i] + '</span>'
+        + (p ? '<span class="legend-dot"></span>' : '<span class="legend-sub">' + subs[i] + '</span>') + '</span>';
+      old.replaceWith(hit);
+    });
+
+    const entries = group.map((p, i) => {
+      const attrs = ' href="/posts/' + esc(p.slug) + '/" data-pair-slot="' + i
+        + '" data-ext="' + p.ext + '" data-title="' + esc(p.title) + '"';
+      const title = esc(p.title), date = esc(p.date);
+      return {
+        card: '<a class="card-entry"' + attrs + '><span class="entry-num">' + p.ext
+          + '</span><span class="entry-body"><span class="entry-title">' + title
+          + '</span><span class="entry-hint">按 ' + (i + 1) + ' 拨号</span></span></a>',
+        mobile: '<a class="mob-entry"' + attrs + '><span class="mob-badge">' + (i + 1)
+          + '</span><span class="mob-copy"><span class="mob-title">' + title
+          + '</span><span class="mob-meta">分机 ' + p.ext + ' · ' + date
+          + '</span></span><span class="mob-arrow" aria-hidden="true">→</span></a>',
+        ledger: '<li class="ledger-item"><a class="ledger-link"' + attrs
+          + '><span class="ledger-ext">EXT ' + p.ext + '</span><span class="ledger-main">'
+          + '<span class="ledger-title">' + title + '</span>'
+          + (p.summary ? '<span class="ledger-summary">' + esc(p.summary) + '</span>' : '')
+          + '</span><span class="ledger-meta"><time datetime="' + date + '">' + date + '</time>'
+          + '<span>' + (p.readingTime || 1) + ' 分钟</span>'
+          + (p.tags || []).map(t => '<span class="ledger-tag">' + esc(t) + '</span>').join('')
+          + '</span></a></li>',
+      };
+    });
+    document.querySelector('#card-left-list').innerHTML = entries.slice(0, 5).map(e => e.card).join('')
+      || '<p class="card-empty">当前筛选暂无文章</p>';
+    wing.innerHTML = entries.length > 5
+      ? '<div class="card-wing-head">分机索引</div><div class="card-entry-list">'
+        + entries.slice(5).map(e => e.card).join('') + '</div>'
+      : services;
+    document.querySelector('#mobile-post-list').innerHTML = entries.map(e => e.mobile).join('')
+      || '<p class="mob-empty">当前筛选暂无文章</p>';
+    document.querySelector('#ledger-list').innerHTML = entries.map(e => e.ledger).join('');
+    document.querySelectorAll('.group-pager').forEach(pager => {
+      pager.hidden = pages <= 1;
+      pager.querySelector('.pager-info').textContent = '第 ' + (page + 1) + ' / ' + pages + ' 组';
+      pager.querySelector('[data-page-dir="-1"]').disabled = page === 0;
+      pager.querySelector('[data-page-dir="1"]').disabled = page === pages - 1;
+    });
+    document.querySelectorAll('.filter-tab').forEach(btn => btn.setAttribute('aria-pressed', btn.dataset.tag === tag));
+    syncMessages();
+  }
+
+  function syncMessages() {
+    const fresh = new Set(posts.filter(p => !get('read.' + p.slug)));
+    unread = fresh.size;
+    document.querySelector('.phone-scene').classList.toggle('has-messages', unread > 0);
+    const label = unread ? unread + ' 篇未读' : '文章已全部读完';
+    lamp.title = label;
+    lamp.setAttribute('aria-label', '留言灯，' + label);
+    document.querySelector('.lamp-note span:last-child').textContent = label + ' · 按键直拨';
+    document.querySelector('.mob-note span:last-child').textContent = label + ' · 点按直拨';
+    group.forEach((p, i) => {
+      const isNew = fresh.has(p);
+      document.querySelectorAll('[data-slot="' + i + '"], [data-pair-slot="' + i + '"]').forEach(el => {
+        el.classList.toggle('is-unread', isNew);
+        el.setAttribute('aria-label', '按 ' + (i + 1) + ' 拨打分机 ' + p.ext + '，' + p.title + (isNew ? '，未读' : '，已读'));
+      });
+    });
+  }
+
+  function display(text, ext = '––') {
+    plate.textContent = text;
+    number.textContent = ext;
+    if (!reduced.matches && ext !== '––' && plate.animate) {
+      for (const el of [plate, number]) {
+        el.animate([{ transform: 'rotateX(-68deg)', opacity: 0.3 }, { transform: 'none', opacity: 1 }],
+          { duration: 145, easing: 'ease-out' });
+      }
+    }
+  }
+
+  function notice(text) {
+    clearTimeout(noticeTimer);
+    status.textContent = text;
+    noticeTimer = setTimeout(() => { status.textContent = ''; }, 1900);
+  }
+
+  function press(index) {
+    clearTimeout(releaseTimer);
+    releaseTimer = null;
+    document.querySelectorAll('.is-pressed, .is-down').forEach(el => el.classList.remove('is-pressed', 'is-down'));
+    if (index == null) return;
+    document.querySelectorAll(selector).forEach(el => {
+      if (indexOf(el) === index) el.classList.add('is-pressed');
+    });
+    stage.querySelectorAll('[data-patch-idx="' + index + '"]').forEach(el => el.classList.add('is-down'));
+  }
+
+  function swing(distance) {
+    if (reduced.matches || !cord.animate) return;
+    cord.getAnimations?.().forEach(a => a.cancel());
+    cord.animate([0, -1, 0.48, -0.2, 0.07, 0].map(x => ({
+      transform: 'translateX(' + x * distance + 'px) scaleY(' + (1 - x * 0.012) + ')',
+      easing: 'ease-in-out',
+    })), { duration: 610 });
+  }
+
+  function setLifted(up) {
+    if (stage.classList.contains('off-hook') === up) return;
+    stage.classList.toggle('off-hook', up);
+    handset.title = up ? '放下听筒' : '提起听筒';
+    handset.setAttribute('aria-label', handset.title);
+    swing(up ? 4 : -3);
+  }
+
+  function hangUp(audible = true) {
+    clearTimeout(callTimer);
+    clearTimeout(noticeTimer);
+    status.textContent = '';
+    silence();
+    if (audible && state !== 'idle') play('hang');
+    state = 'idle';
+    stage.classList.remove('is-dialing');
+    document.querySelector('.dial-curtain').classList.remove('is-open');
+    setLifted(false);
+    press(null);
+    document.querySelectorAll('.is-paired').forEach(el => el.classList.remove('is-paired'));
+    display(idleLabel);
+  }
+
+  function toggleHandset() {
+    if (state !== 'idle') return hangUp();
+    state = 'ready';
+    setLifted(true);
+    play('lift');
+    play('ready');
+    display('请拨号');
+    notice('已提起听筒，请拨号');
+    callTimer = setTimeout(() => hangUp(), 8200);
+  }
+
+  function dial(index) {
+    if (state === 'connecting') return;
+    const digit = digits[index];
+    const rss = digit === '#';
+    const redial = digit === '*';
+    const last = redial && get('last');
+    const post = redial ? posts.find(p => p.slug === last) : group[index];
+    const ext = post?.ext ?? (rss || redial ? digit : fmt(digit));
+    const service = digit === '0' ? '/about/' : rss ? '/feed.xml' : null;
+    const href = post ? '/posts/' + post.slug + '/' : service;
+    clearTimeout(callTimer);
+    silence();
+    press(index);
+    releaseTimer = setTimeout(() => press(null), 175);
+    play('key', index);
+    if (!rss && state === 'idle') {
+      play('lift');
+      setLifted(true);
+    }
+    if (!href) {
+      state = 'busy';
+      const reason = redial ? '暂无重拨记录' : '空号';
+      display(ext + ' · ' + reason, ext);
+      notice(redial ? reason : '分机 ' + ext + ' 为空号');
+      play('busy');
+      callTimer = setTimeout(() => hangUp(), 1450);
+      return;
+    }
+
+    state = 'connecting';
+    display(rss ? 'RSS' : 'EXT  ' + ext, ext);
+    notice(rss ? 'RSS 订阅' : '分机 ' + ext + ' · ' + (post?.title || '关于'));
+    if (!rss && !reduced.matches) {
+      stage.classList.add('is-dialing');
+      document.querySelector('.dial-curtain').classList.add('is-open');
+    }
+    const toneTime = sound.getAttribute('aria-pressed') === 'true' ? 145 : 0;
+    const delay = reduced.matches || rss ? toneTime : 850;
+    callTimer = setTimeout(() => {
+      if (!rss) handoff({
+        path: new URL(href, location.href).pathname, time: Date.now(), ext,
+        sound: sound.getAttribute('aria-pressed') === 'true',
+      });
+      location.assign(href);
+    }, delay);
+  }
+
+  function highlight(e, on) {
+    const el = e.target.closest(selector);
+    if (!el || el.contains(e.relatedTarget)) return;
+    const index = indexOf(el);
+    document.querySelectorAll(selector).forEach(item => {
+      if (indexOf(item) === index) item.classList.toggle('is-paired', on);
+    });
+    if (state === 'idle') {
+      const post = on && group[index];
+      plate.textContent = post ? 'EXT ' + post.ext + ' · ' + post.date : idleLabel;
+    }
+  }
+
+  document.addEventListener('pointerover', e => highlight(e, true));
+  document.addEventListener('pointerout', e => highlight(e, false));
+  document.addEventListener('focusin', e => highlight(e, true));
+  document.addEventListener('focusout', e => highlight(e, false));
+  document.addEventListener('pointerdown', e => {
+    const el = e.target.closest(selector);
+    if (el && plainClick(e) && state !== 'connecting') press(indexOf(el));
+  });
+  for (const event of ['pointerup', 'pointercancel', 'blur']) {
+    window.addEventListener(event, () => { if (!releaseTimer) press(null); });
+  }
+  document.addEventListener('click', e => {
+    const el = e.target.closest(selector);
+    if (el && plainClick(e)) {
+      e.preventDefault();
+      dial(indexOf(el));
+      return;
+    }
+    const filter = e.target.closest('.filter-tab');
+    const pager = e.target.closest('[data-page-dir]');
+    if (!filter && !pager) return;
+    hangUp();
+    if (filter) {
+      tag = filter.dataset.tag;
+      page = 0;
+    } else page += Number(pager.dataset.pageDir);
+    render();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing || e.repeat ||
+      e.target.matches('input,textarea,select') || e.target.isContentEditable) return;
+    if (e.key === 'Escape') return hangUp();
+    const index = digits.indexOf(e.key);
+    if (index !== -1) {
+      e.preventDefault();
+      dial(index);
+    } else if (pages > 1 && ['[', ']'].includes(e.key)) {
+      e.preventDefault();
+      hangUp();
+      page += e.key === ']' ? 1 : -1;
+      render();
+    }
+  });
+
+  lamp.addEventListener('click', () => {
+    syncMessages();
+    notice(unread ? '有 ' + unread + ' 篇未读文章' : '文章已全部读完');
+    play('message');
+  });
+  handset.addEventListener('click', toggleHandset);
+  cord.addEventListener('pointerenter', () => swing(3));
+  const pool = stage.querySelector('.light-pool');
+  const shadow = stage.querySelector('.desk-shadow');
+  let frame;
+  function moveLight(x, y) {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      pool.style.transform = 'translate(' + x * 9 + '%, ' + y * 8 + '%)';
+      shadow.style.transform = 'translate(' + x * -6 + '%, ' + y * -4 + '%)';
+    });
+  }
+  stage.addEventListener('pointermove', e => {
+    if (reduced.matches || e.pointerType === 'touch') return;
+    moveLight(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5);
+  }, { passive: true });
+  stage.addEventListener('pointerleave', () => moveLight(0, 0));
+  reduced.addEventListener('change', () => {
+    moveLight(0, 0);
+    cord.getAnimations?.().forEach(a => a.cancel());
+  });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => stage.classList.toggle('out-of-view', !entry.isIntersecting)).observe(stage);
+  }
+  document.addEventListener('hotelphone:refresh', () => { hangUp(false); readPosts(); });
+  window.addEventListener('storage', e => {
+    if (!e.key || e.key.startsWith('phone.read.')) syncMessages();
+  });
+  window.addEventListener('pagehide', () => hangUp(false));
+  window.addEventListener('pageshow', e => {
+    if (e.persisted) {
+      hangUp(false);
+      syncMessages();
+    }
+  });
+  readPosts();
+  if (takeTransfer() && !reduced.matches) {
+    setLifted(true);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (state === 'idle') setLifted(false);
+    }));
+  }
+}
