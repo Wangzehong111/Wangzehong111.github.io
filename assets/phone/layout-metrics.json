@@ -1,13 +1,13 @@
 {
-  "res_w": 1400,
-  "res_h": 1280,
-  "y_top_cut": 624,
-  "y_bot_cut": 1006,
-  "top_h": 624,
-  "mid_h": 382,
-  "bot_h": 274,
-  "well_left_pct": 23.011,
-  "well_right_pct": 23.011,
-  "chassis_left_pct": 17.33,
-  "chassis_right_pct": 17.33
+  "res_w": 1600,
+  "res_h": 1460,
+  "y_top_cut": 712,
+  "y_bot_cut": 1143,
+  "top_h": 712,
+  "mid_h": 431,
+  "bot_h": 317,
+  "well_left_pct": 23.315,
+  "well_right_pct": 23.315,
+  "chassis_left_pct": 17.697,
+  "chassis_right_pct": 17.697
 }

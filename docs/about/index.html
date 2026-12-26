@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>关于 · Hammer 的博客</title>
 <meta name="description" content="写点东西，占个位。">
-<meta name="theme-color" content="#d8d6ce" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121315" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#cfc7ba" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0e" media="(prefers-color-scheme: dark)">
 <meta property="og:title" content="关于 · Hammer 的博客">
 <meta property="og:description" content="写点东西，占个位。">
 <meta property="og:type" content="website">
@@ -133,34 +133,56 @@
         return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       };
 
-      // Subtle DTMF tone synthesis (zero external assets, user-gesture only)
+      // Subtle tactile switch transient + warm dual-tone DTMF (user-gesture only)
       function playTone(index) {
         if (prefersReducedMotion()) return;
         try {
           var AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (!AudioCtx) return;
           var ctx = new AudioCtx();
+          var now = ctx.currentTime;
+
+          // 1. Crisp 18ms mechanical keycap click transient
+          var bufLen = Math.floor(ctx.sampleRate * 0.02);
+          var noiseBuf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+          var data = noiseBuf.getChannelData(0);
+          for (var i = 0; i < bufLen; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.22));
+          }
+          var noiseSrc = ctx.createBufferSource();
+          noiseSrc.buffer = noiseBuf;
+          var bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(1950, now);
+          bp.Q.setValueAtTime(1.8, now);
+          var clickGain = ctx.createGain();
+          clickGain.gain.setValueAtTime(0.08, now);
+          noiseSrc.connect(bp);
+          bp.connect(clickGain);
+          clickGain.connect(ctx.destination);
+          noiseSrc.start(now);
+
+          // 2. Warm dual-tone DTMF pulse
           var rows = [697, 770, 852, 941];
           var cols = [1209, 1336, 1477];
           var f1 = rows[index % rows.length];
           var f2 = cols[index % cols.length];
-          var now = ctx.currentTime;
           var gain = ctx.createGain();
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.exponentialRampToValueAtTime(0.032, now + 0.014);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+          gain.gain.setValueAtTime(0.0001, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.032, now + 0.032);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
           gain.connect(ctx.destination);
           [f1, f2].forEach(function (freq) {
             var osc = ctx.createOscillator();
             osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, now);
+            osc.frequency.setValueAtTime(freq, now + 0.015);
             osc.connect(gain);
-            osc.start(now);
-            osc.stop(now + 0.12);
+            osc.start(now + 0.015);
+            osc.stop(now + 0.17);
           });
           window.setTimeout(function () {
             if (ctx.close) ctx.close().catch(function () {});
-          }, 260);
+          }, 320);
         } catch (e) {}
       }
 
@@ -169,13 +191,18 @@
         if (lcdText) lcdText.textContent = text;
       }
 
+      var pullTimer = null;
       function resetDialState() {
         if (navTimer) {
           window.clearTimeout(navTimer);
           navTimer = null;
         }
+        if (pullTimer) {
+          window.clearTimeout(pullTimer);
+          pullTimer = null;
+        }
         dialing = false;
-        phone.classList.remove('is-dialing');
+        phone.classList.remove('is-dialing', 'is-focus-pull');
         dialKeys.concat(serviceDialKeys).forEach(function (k) {
           k.classList.remove('is-pressed');
         });
@@ -206,19 +233,21 @@
         phone.classList.add('is-dialing');
         setLcd('DIALING ' + ext, '正在接通「' + title + '」…');
 
-        window.setTimeout(function () {
+        // Rack-focus push-in + anamorphic letterbox intertitle transition
+        pullTimer = window.setTimeout(function () {
           if (!dialing) return;
+          phone.classList.add('is-focus-pull');
           if (curtainExt) curtainExt.textContent = 'EXT ' + ext;
           if (curtainTitle) curtainTitle.textContent = title;
           if (curtain) {
             curtain.classList.add('is-open');
             curtain.setAttribute('aria-hidden', 'false');
           }
-        }, 260);
+        }, 230);
 
         navTimer = window.setTimeout(function () {
           window.location.href = href;
-        }, 680);
+        }, 780);
       }
 
       dialKeys.forEach(function (key, idx) {
@@ -358,6 +387,105 @@
           }
         }
       });
+
+      // Cinema depth parallax (desktop fine pointers only, rAF-smoothed)
+      var deskEl = document.querySelector('.braun-desk');
+      var canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      if (deskEl && canHover && !prefersReducedMotion()) {
+        var tx = 0, ty = 0, cx = 0, cy = 0, pRunning = false;
+        function tickParallax() {
+          cx += (tx - cx) * 0.075;
+          cy += (ty - cy) * 0.075;
+          document.documentElement.style.setProperty('--px', cx.toFixed(4));
+          document.documentElement.style.setProperty('--py', cy.toFixed(4));
+          if (Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001) {
+            window.requestAnimationFrame(tickParallax);
+          } else {
+            pRunning = false;
+          }
+        }
+        function kickParallax() {
+          if (!pRunning) {
+            pRunning = true;
+            window.requestAnimationFrame(tickParallax);
+          }
+        }
+        window.addEventListener('pointermove', function (e) {
+          if (dialing) { tx = 0; ty = 0; kickParallax(); return; }
+          tx = (e.clientX / window.innerWidth) * 2 - 1;
+          ty = (e.clientY / window.innerHeight) * 2 - 1;
+          kickParallax();
+        }, { passive: true });
+        document.addEventListener('mouseleave', function () {
+          tx = 0; ty = 0; kickParallax();
+        });
+      }
+
+      // Subtle floating dust motes drifting through the warm bedside lamp beam
+      var dustCanvas = document.getElementById('cinema-dust');
+      if (dustCanvas && !prefersReducedMotion()) {
+        var dCtx = dustCanvas.getContext('2d');
+        if (dCtx) {
+          var motes = [];
+          var moteCount = window.innerWidth < 700 ? 14 : 30;
+          var dW = 0, dH = 0, dustRaf = null;
+          function resizeDust() {
+            var dpr = Math.min(window.devicePixelRatio || 1, 2);
+            dW = window.innerWidth;
+            dH = window.innerHeight;
+            dustCanvas.width = Math.floor(dW * dpr);
+            dustCanvas.height = Math.floor(dH * dpr);
+            dCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          }
+          function initMotes() {
+            motes = [];
+            for (var i = 0; i < moteCount; i++) {
+              motes.push({
+                x: Math.random() * dW,
+                y: Math.random() * dH,
+                r: 0.7 + Math.random() * 1.9,
+                vx: 0.06 + Math.random() * 0.14,
+                vy: -0.05 - Math.random() * 0.12,
+                a: 0.12 + Math.random() * 0.24,
+                p: Math.random() * Math.PI * 2,
+                ps: 0.006 + Math.random() * 0.012
+              });
+            }
+          }
+          function drawDust() {
+            if (document.hidden) { dustRaf = null; return; }
+            dCtx.clearRect(0, 0, dW, dH);
+            var isDark = document.documentElement.dataset.theme === 'dark';
+            for (var i = 0; i < motes.length; i++) {
+              var m = motes[i];
+              m.x += m.vx;
+              m.y += m.vy;
+              m.p += m.ps;
+              if (m.x > dW + 10) m.x = -10;
+              if (m.y < -10) m.y = dH + 10;
+              // Concentrate visibility inside the upper-left warm bedside light beam
+              var bx = m.x / (dW || 1);
+              var by = m.y / (dH || 1);
+              var beam = Math.max(0.18, 1.0 - Math.hypot(bx - 0.28, by - 0.30) * 1.15);
+              var alpha = m.a * beam * (0.65 + 0.35 * Math.sin(m.p));
+              dCtx.beginPath();
+              dCtx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+              dCtx.fillStyle = isDark
+                ? 'rgba(255, 224, 184, ' + (alpha * 0.95).toFixed(3) + ')'
+                : 'rgba(255, 248, 232, ' + (alpha * 0.85).toFixed(3) + ')';
+              dCtx.fill();
+            }
+            dustRaf = window.requestAnimationFrame(drawDust);
+          }
+          resizeDust();
+          initMotes();
+          drawDust();
+          window.addEventListener('resize', resizeDust, { passive: true });
+          document.addEventListener('visibilitychange', function () {
+            if (!document.hidden && !dustRaf) dustRaf = window.requestAnimationFrame(drawDust);
+          });
+        }
+      }
     }
 
     // 3. Reading progress hairline on article pages
