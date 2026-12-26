@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第一篇 · Hammer 的博客</title>
 <meta name="description" content="博客搭好了，先占个位。">
-<meta name="theme-color" content="#ede7dc" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#d8d6ce" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121315" media="(prefers-color-scheme: dark)">
 <meta property="og:title" content="第一篇 · Hammer 的博客">
 <meta property="og:description" content="博客搭好了，先占个位。">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://wangzehong111.github.io/posts/hello-world/">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%23231f1b%22%2F%3E%3Cpath%20d%3D%22M7.5%2013.5C11.2%2010%2020.8%2010%2024.5%2013.5C26%2014.9%2026.5%2017%2025.5%2018.6L24.4%2020C23.7%2020.9%2022.3%2021%2021.4%2020.3L19.6%2018.8C19%2018.3%2018.8%2017.6%2018.9%2016.9C17.1%2016.3%2014.9%2016.3%2013.1%2016.9C13.2%2017.6%2013%2018.3%2012.4%2018.8L10.6%2020.3C9.7%2021%208.3%2020.9%207.6%2020L6.5%2018.6C5.5%2017%206%2014.9%207.5%2013.5Z%22%20stroke%3D%22%23dfb668%22%20stroke-width%3D%222.1%22%20fill%3D%22none%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23d1cec6%22%2F%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%224%22%20fill%3D%22%23e5e2da%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2211%22%20r%3D%222.8%22%20fill%3D%22%23cc3d00%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2211%22%20r%3D%222.2%22%20fill%3D%22%2327292c%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2221%22%20r%3D%222.2%22%20fill%3D%22%2327292c%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2221%22%20r%3D%222.2%22%20fill%3D%22%2327292c%22%2F%3E%3C%2Fsvg%3E">
 <link rel="canonical" href="https://wangzehong111.github.io/posts/hello-world/">
 <link rel="alternate" type="application/rss+xml" title="Hammer 的博客" href="/feed.xml">
 <link rel="stylesheet" href="/style.css">
@@ -123,7 +123,7 @@
       if (phoneToggle) {
         phoneToggle.setAttribute('aria-label', next);
         var stateEl = phoneToggle.querySelector('.service-sub');
-        if (stateEl) stateEl.textContent = theme === 'dark' ? '夜灯 · 切亮' : '白昼 · 切暗';
+        if (stateEl) stateEl.textContent = theme === 'dark' ? '夜间模式 · 切亮' : '白昼模式 · 切暗';
       }
     }
     function toggleTheme() {
@@ -240,11 +240,11 @@
             curtain.classList.add('is-open');
             curtain.setAttribute('aria-hidden', 'false');
           }
-        }, 150);
+        }, 260);
 
         navTimer = window.setTimeout(function () {
           window.location.href = href;
-        }, 560);
+        }, 680);
       }
 
       dialKeys.forEach(function (key, idx) {
@@ -347,6 +347,20 @@
           }
           return;
         }
+        if (e.key === '*') {
+          e.preventDefault();
+          toggleTheme();
+          return;
+        }
+        if (e.key === '#') {
+          var rssKey = phone.querySelector('.service-key[data-ext="rss"]');
+          if (rssKey) {
+            e.preventDefault();
+            rssKey.focus();
+            window.location.href = rssKey.getAttribute('href');
+          }
+          return;
+        }
 
         // Arrow navigation among visible dial keys
         var active = document.activeElement;
@@ -357,7 +371,7 @@
           });
           var idx = visibleKeys.indexOf(active);
           if (idx === -1) return;
-          var cols = window.innerWidth >= 660 ? 2 : 1;
+          var cols = window.innerWidth >= 720 ? 2 : 1;
           var nextIdx = idx;
           if (e.key === 'ArrowRight') nextIdx = Math.min(visibleKeys.length - 1, idx + 1);
           else if (e.key === 'ArrowLeft') nextIdx = Math.max(0, idx - 1);

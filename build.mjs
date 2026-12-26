@@ -41,16 +41,12 @@ const ICONS = {
   check: `<svg class="icon-check" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
     <path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>`,
-  coiledCord: `<svg class="phone-cord" viewBox="0 0 64 260" fill="none" aria-hidden="true">
-    <path d="M56 12 C28 12, 20 26, 20 40 C20 50, 36 52, 36 60 C36 68, 16 70, 16 80 C16 90, 36 92, 36 100 C36 108, 16 110, 16 120 C16 130, 36 132, 36 140 C36 148, 16 150, 16 160 C16 170, 36 172, 36 180 C36 188, 16 190, 16 200 C16 212, 34 218, 54 222" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M56 12 C28 12, 20 26, 20 40 C20 50, 36 52, 36 60 C36 68, 16 70, 16 80 C16 90, 36 92, 36 100 C36 108, 16 110, 16 120 C16 130, 36 132, 36 140 C36 148, 16 150, 16 160 C16 170, 36 172, 36 180 C36 188, 16 190, 16 200 C16 212, 34 218, 54 222" stroke="rgba(255,255,255,0.22)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg>`,
 };
 
 const FAVICON_URI =
   'data:image/svg+xml,' +
   encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#231f1b"/><path d="M7.5 13.5C11.2 10 20.8 10 24.5 13.5C26 14.9 26.5 17 25.5 18.6L24.4 20C23.7 20.9 22.3 21 21.4 20.3L19.6 18.8C19 18.3 18.8 17.6 18.9 16.9C17.1 16.3 14.9 16.3 13.1 16.9C13.2 17.6 13 18.3 12.4 18.8L10.6 20.3C9.7 21 8.3 20.9 7.6 20L6.5 18.6C5.5 17 6 14.9 7.5 13.5Z" stroke="#dfb668" stroke-width="2.1" fill="none" stroke-linejoin="round"/></svg>'
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#d1cec6"/><rect x="4" y="4" width="24" height="24" rx="4" fill="#e5e2da"/><circle cx="11" cy="11" r="2.8" fill="#cc3d00"/><circle cx="21" cy="11" r="2.2" fill="#27292c"/><circle cx="11" cy="21" r="2.2" fill="#27292c"/><circle cx="21" cy="21" r="2.2" fill="#27292c"/></svg>'
   );
 
 // ---------- tiny markdown ----------
@@ -267,8 +263,8 @@ function layout({ title, description, body, url, pageClass = '' }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(fullTitle)}</title>
 <meta name="description" content="${escapeHtml(desc)}">
-<meta name="theme-color" content="#ede7dc" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#d8d6ce" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121315" media="(prefers-color-scheme: dark)">
 <meta property="og:title" content="${escapeHtml(fullTitle)}">
 <meta property="og:description" content="${escapeHtml(desc)}">
 <meta property="og:type" content="${isPost ? 'article' : 'website'}">
@@ -342,7 +338,7 @@ ${
       if (phoneToggle) {
         phoneToggle.setAttribute('aria-label', next);
         var stateEl = phoneToggle.querySelector('.service-sub');
-        if (stateEl) stateEl.textContent = theme === 'dark' ? '夜灯 · 切亮' : '白昼 · 切暗';
+        if (stateEl) stateEl.textContent = theme === 'dark' ? '夜间模式 · 切亮' : '白昼模式 · 切暗';
       }
     }
     function toggleTheme() {
@@ -459,11 +455,11 @@ ${
             curtain.classList.add('is-open');
             curtain.setAttribute('aria-hidden', 'false');
           }
-        }, 150);
+        }, 260);
 
         navTimer = window.setTimeout(function () {
           window.location.href = href;
-        }, 560);
+        }, 680);
       }
 
       dialKeys.forEach(function (key, idx) {
@@ -566,6 +562,20 @@ ${
           }
           return;
         }
+        if (e.key === '*') {
+          e.preventDefault();
+          toggleTheme();
+          return;
+        }
+        if (e.key === '#') {
+          var rssKey = phone.querySelector('.service-key[data-ext="rss"]');
+          if (rssKey) {
+            e.preventDefault();
+            rssKey.focus();
+            window.location.href = rssKey.getAttribute('href');
+          }
+          return;
+        }
 
         // Arrow navigation among visible dial keys
         var active = document.activeElement;
@@ -576,7 +586,7 @@ ${
           });
           var idx = visibleKeys.indexOf(active);
           if (idx === -1) return;
-          var cols = window.innerWidth >= 660 ? 2 : 1;
+          var cols = window.innerWidth >= 720 ? 2 : 1;
           var nextIdx = idx;
           if (e.key === 'ArrowRight') nextIdx = Math.min(visibleKeys.length - 1, idx + 1);
           else if (e.key === 'ArrowLeft') nextIdx = Math.max(0, idx - 1);
@@ -649,8 +659,19 @@ ${
 `;
 }
 
+function keycapMarkup(tone, legend) {
+  return `<span class="braun-keycap" data-tone="${tone}" aria-hidden="true">
+                <img class="cap-img cap-light cap-up" src="/phone/keys/key-${tone}-up-light.webp" alt="" width="256" height="256" decoding="async">
+                <img class="cap-img cap-light cap-down" src="/phone/keys/key-${tone}-down-light.webp" alt="" width="256" height="256" decoding="async">
+                <img class="cap-img cap-dark cap-up" src="/phone/keys/key-${tone}-up-dark.webp" alt="" width="256" height="256" decoding="async">
+                <img class="cap-img cap-dark cap-down" src="/phone/keys/key-${tone}-down-dark.webp" alt="" width="256" height="256" decoding="async">
+                <span class="cap-legend">${escapeHtml(legend)}</span>
+              </span>`;
+}
+
 function dialKeyItem(p, index) {
   const ext = fmtExt(index + 1);
+  const tone = index === 0 ? 'orange' : 'stone';
   const tagLine = p.tags.length
     ? `<span class="key-tags">${p.tags.map((t) => `<span class="key-tag">${escapeHtml(t)}</span>`).join('')}</span>`
     : '';
@@ -664,21 +685,18 @@ function dialKeyItem(p, index) {
                data-summary="${escapeHtml(p.summary)}"
                data-date="${fmtDate(p.date)}"
                data-tags="${escapeHtml(p.tags.join(','))}">
-              <span class="keycap" aria-hidden="true">
-                <span class="keycap-led"></span>
-                <span class="keycap-num">${ext}</span>
-              </span>
+              ${keycapMarkup(tone, ext)}
               <span class="key-label">
-                <span class="key-head">
-                  <span class="key-title">${escapeHtml(p.title)}</span>
-                </span>
-                ${p.summary ? `<span class="key-summary">${escapeHtml(p.summary)}</span>` : ''}
                 <span class="key-meta">
+                  <span class="key-ext">EXT ${ext}</span>
+                  <span class="meta-dot" aria-hidden="true">·</span>
                   <time datetime="${p.date}">${fmtDate(p.date)}</time>
                   <span class="meta-dot" aria-hidden="true">·</span>
                   <span>${p.readingTime} 分钟</span>
-                  ${tagLine}
                 </span>
+                <span class="key-title">${escapeHtml(p.title)}</span>
+                ${p.summary ? `<span class="key-summary">${escapeHtml(p.summary)}</span>` : ''}
+                ${tagLine}
               </span>
             </a>
           </li>`;
@@ -736,91 +754,85 @@ function build() {
         </div>`
       : '';
 
-  // index: Vintage Hotel Telephone Console
-  const indexBody = `<section class="hotel-desk" aria-label="复古酒店电话总机">
-  <div class="hotel-phone" id="hotel-phone">
-    ${ICONS.coiledCord}
-
-    <div class="phone-top" aria-hidden="true">
-      <div class="cradle-bed">
-        <span class="cradle-fork cradle-fork-left"></span>
-        <span class="cradle-fork cradle-fork-right"></span>
-      </div>
-      <div class="phone-handset">
-        <span class="handset-bell handset-bell-left"></span>
-        <span class="handset-bridge"></span>
-        <span class="handset-bell handset-bell-right"></span>
-      </div>
+  // index: Photorealistic Braun / Dieter Rams Vintage Hotel Telephone (Blender Cycles)
+  const indexBody = `<section class="braun-desk" aria-label="博朗风格复古酒店电话总机">
+  <div class="braun-phone" id="hotel-phone">
+    <div class="phone-crown" aria-hidden="true">
+      <img class="phone-layer phone-top-img theme-light-only" src="/phone/phone-top-light.webp" alt="" width="1400" height="624" decoding="async">
+      <img class="phone-layer phone-top-img theme-dark-only" src="/phone/phone-top-dark.webp" alt="" width="1400" height="624" decoding="async">
+      <img class="phone-layer phone-lamp-glow theme-light-only" src="/phone/lamp-glow-light.webp" alt="" width="1400" height="624" decoding="async">
+      <img class="phone-layer phone-lamp-glow theme-dark-only" src="/phone/lamp-glow-dark.webp" alt="" width="1400" height="624" decoding="async">
+      <img class="phone-layer phone-handset-img theme-light-only" src="/phone/handset-light.webp" alt="" width="1400" height="624" decoding="async">
+      <img class="phone-layer phone-handset-img theme-dark-only" src="/phone/handset-dark.webp" alt="" width="1400" height="624" decoding="async">
     </div>
 
-    <div class="phone-chassis">
-      <div class="phone-masthead">
-        <div class="brass-plate">
-          <span class="rivet" aria-hidden="true"></span>
-          <div class="brass-plate-copy">
+    <div class="phone-body-mid">
+      <div class="faceplate-well">
+        <div class="plate-head">
+          <div class="plate-signal-note">
+            <span class="plate-signal"><span class="signal-dot" aria-hidden="true"></span><span>MESSAGE WAITING</span></span>
+            <span class="plate-sub">红灯提示新文 · 按键直拨</span>
+          </div>
+          <div class="plate-identity">
             <h1>${escapeHtml(SITE.title)}</h1>
             <p>${escapeHtml(SITE.description)}</p>
           </div>
-          <span class="rivet" aria-hidden="true"></span>
         </div>
-        <div class="phone-instruments" aria-hidden="true">
-          <div class="mw-lamp-wrap" title="线路状态指示灯">
-            <span class="mw-lamp"></span>
-            <span class="mw-label">LINE</span>
-          </div>
-          <div class="speaker-grille">
-            <span></span><span></span><span></span><span></span><span></span>
-            <span></span><span></span><span></span><span></span><span></span>
-            <span></span><span></span><span></span><span></span><span></span>
-          </div>
-        </div>
-      </div>
 
-      <div class="phone-lcd" role="status" aria-live="polite">
-        <div class="lcd-row-top">
-          <span class="lcd-status" id="lcd-status">READY</span>
-          <span class="lcd-count" id="lcd-count">共 ${posts.length} 线</span>
+        <div class="phone-lcd" role="status" aria-live="polite">
+          <div class="lcd-row-top">
+            <span class="lcd-status" id="lcd-status">READY</span>
+            <span class="lcd-count" id="lcd-count">共 ${posts.length} 线</span>
+          </div>
+          <div class="lcd-text" id="lcd-text">${escapeHtml(shortcutHint)}</div>
         </div>
-        <div class="lcd-text" id="lcd-text">${escapeHtml(shortcutHint)}</div>
-      </div>
 
-      <div class="directory-well">
         <div class="directory-head">
-          <span class="directory-title">分机目录 · 文章直拨</span>
+          <span class="directory-title">EXT DIRECTORY · 文章分机</span>
           ${dirTabs}
         </div>
+
         <ul class="dial-grid" aria-label="文章分机按键">
 ${posts.map((p, idx) => dialKeyItem(p, idx)).join('\n')}
         </ul>
-      </div>
 
-      <div class="concierge-deck" aria-label="客房快捷服务键">
-        <a class="service-key" href="/about/" data-dial="true" data-ext="00" data-title="关于" data-summary="总机前台 · 了解博主 Hammer">
-          <span class="service-cap" aria-hidden="true">0</span>
-          <span class="service-copy">
-            <span class="service-name">前台 · 关于</span>
-            <span class="service-sub">关于页面</span>
-          </span>
-        </a>
-        <a class="service-key" href="/feed.xml">
-          <span class="service-cap" aria-hidden="true">#</span>
-          <span class="service-copy">
-            <span class="service-name">传真 · RSS</span>
-            <span class="service-sub">订阅源</span>
-          </span>
-        </a>
-        <button class="service-key" id="phone-theme-key" type="button" aria-label="切换房间灯光模式">
-          <span class="service-cap service-cap-lamp" aria-hidden="true">${ICONS.sun}${ICONS.moon}</span>
-          <span class="service-copy">
-            <span class="service-name">房间灯光</span>
-            <span class="service-sub">亮 / 暗</span>
-          </span>
-        </button>
-      </div>
+        <div class="concierge-deck" aria-label="客房快捷服务键">
+          <a class="service-key" href="/about/" data-dial="true" data-ext="00" data-title="关于" data-summary="总机前台 · 了解博主 Hammer">
+            ${keycapMarkup('dark', '0')}
+            <span class="service-copy">
+              <span class="service-code">FRONT DESK</span>
+              <span class="service-name">前台 · 关于</span>
+              <span class="service-sub">博主介绍</span>
+            </span>
+          </a>
+          <a class="service-key" href="/feed.xml" data-ext="rss">
+            ${keycapMarkup('dark', '#')}
+            <span class="service-copy">
+              <span class="service-code">RSS WIRE</span>
+              <span class="service-name">传真 · RSS</span>
+              <span class="service-sub">订阅更新</span>
+            </span>
+          </a>
+          <button class="service-key" id="phone-theme-key" type="button" aria-label="切换房间灯光模式">
+            ${keycapMarkup('dark', '*')}
+            <span class="service-copy">
+              <span class="service-code">ROOM LAMP</span>
+              <span class="service-name">房间灯光</span>
+              <span class="service-sub">白昼 / 夜间</span>
+            </span>
+          </button>
+        </div>
 
-      <div class="chassis-hint">
-        <span>键盘操作：Tab / 方向键选键 · Enter 或数字键 1–${Math.max(1, maxShortcut)} 拨号 · 0 前台</span>
+        <div class="plate-foot">
+          <span class="plate-serial">HAMMER · T-66</span>
+          <span class="plate-hint">键盘：1–${Math.max(1, maxShortcut)} 拨号 · 0 前台 · * 灯光 · # RSS</span>
+        </div>
       </div>
+    </div>
+
+    <div class="phone-chin" aria-hidden="true">
+      <img class="phone-layer phone-bot-img theme-light-only" src="/phone/phone-bot-light.webp" alt="" width="1400" height="274" decoding="async">
+      <img class="phone-layer phone-bot-img theme-dark-only" src="/phone/phone-bot-dark.webp" alt="" width="1400" height="274" decoding="async">
     </div>
   </div>
 </section>`;
