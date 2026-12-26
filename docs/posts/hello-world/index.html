@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第一篇 · Hammer 的博客</title>
+<meta name="description" content="博客搭好了，先占个位。">
+<link rel="canonical" href="https://wangzehong111.github.io/posts/hello-world/">
+<link rel="alternate" type="application/rss+xml" title="Hammer 的博客" href="/feed.xml">
+<link rel="stylesheet" href="/style.css">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('theme'); } catch (e) {}
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/">Hammer 的博客</a>
+  <nav>
+    <a href="/">文章</a>
+    <a href="/about/">关于</a>
+    <button id="theme-toggle" aria-label="切换主题" title="切换主题">◐</button>
+  </nav>
+</header>
+<main>
+<article class="post">
+  <header class="post-header">
+    <h1>第一篇</h1>
+    <div class="post-meta">
+      <time datetime="2026-12-26">2026-12-26</time>
+      <span>·</span>
+      <span>1 分钟</span>
+    </div>
+    <div class="tags"><span class="tag">随笔</span></div>
+  </header>
+  <div class="post-content">
+<p>这是这个博客的第一篇文章，一个占位符。</p>
+<h2 id="这里能放什么">这里能放什么</h2>
+<ul>
+<li>一段普通的文字</li>
+<li><strong>加粗</strong>、<em>斜体</em>、<code>行内代码</code></li>
+<li><a href="https://pages.github.com/">链接</a></li>
+</ul>
+<blockquote><p>引用也支持。</p></blockquote>
+<pre><code class="language-js">console.log('hello, blog');</code></pre>
+<h2 id="怎么发新文章">怎么发新文章</h2>
+<p>在 <code>posts/</code> 里新建一个 <code>YYYY-MM-DD-slug.md</code>，然后跑一下 <code>node build.mjs</code>，推上去就好了。</p>
+  </div>
+</article>
+<p class="back-link"><a href="/">← 回到首页</a></p>
+</main>
+<footer class="site-footer">
+  <span>© 2026 Hammer</span>
+  <span><a href="/feed.xml">RSS</a></span>
+</footer>
+<script>
+  document.getElementById('theme-toggle').addEventListener('click', function () {
+    var cur = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = cur;
+    try { localStorage.setItem('theme', cur); } catch (e) {}
+  });
+</script>
+</body>
+</html>

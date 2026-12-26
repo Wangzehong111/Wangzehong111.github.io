@@ -1,0 +1,10 @@
+{
+  "title": "Hammer 的博客",
+  "author": "Hammer",
+  "description": "写点东西，占个位。",
+  "url": "https://wangzehong111.github.io",
+  "nav": [
+    { "label": "文章", "href": "/" },
+    { "label": "关于", "href": "/about/" }
+  ]
+}
