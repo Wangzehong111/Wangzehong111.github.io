@@ -506,67 +506,73 @@ function setupPhone() {
   const phoneFrame = document.querySelector('.phone-frame');
   const dialog = document.querySelector('#phone-dialog');
   const enlarge = document.querySelector('#enlarge-phone');
+  const card = document.querySelector('#show-card');
+  const surface = dialog.querySelector('.zoom-surface');
   const lineInfo = status.parentElement;
   const canEnlarge = matchMedia('(min-height: 460px)');
-  let zoom;
+  let zoom, opener;
   function zoomOrigin() {
-    // Match the two centers without stretching the phone across aspect ratios.
+    if (opener === card) return { opacity: 0 };
     const from = phoneFrame.getBoundingClientRect();
-    const to = dialog.getBoundingClientRect();
+    const to = surface.getBoundingClientRect();
     const x = from.left + from.width / 2 - to.left - to.width / 2;
     const y = from.top + from.height / 2 - to.top - to.height / 2;
-    const scale = Math.min(from.width / to.width, from.height / to.height);
-    return { transform: `translate(${x}px, ${y}px) scale(${scale})`, opacity: 0 };
+    return { transform: `translate(${x}px, ${y}px) scale(${from.width / to.width})` };
   }
   function finishZoom() {
     zoom?.cancel();
     zoom = null;
-    dialog.classList.remove('expanded');
-    enlarge.setAttribute('aria-expanded', 'false');
+    dialog.classList.remove('expanded', 'card-view');
+    opener.setAttribute('aria-expanded', 'false');
     dialog.close();
-    phoneFrame.append(stage);
+    phoneFrame.append(surface.firstElementChild);
     lineInfo.prepend(status);
     alignCard();
-    (enlarge.hidden ? photo : enlarge).focus({ preventScroll: true });
+    (opener.getClientRects().length ? opener : photo).focus({ preventScroll: true });
   }
   function collapse() {
     if (!dialog.open || !dialog.classList.contains('expanded')) return;
     dialog.classList.remove('expanded');
-    if (reduced.matches || !dialog.animate) return finishZoom();
+    if (reduced.matches || !surface.animate) return finishZoom();
     if (zoom?.playState === 'running') {
       zoom.reverse();
     } else {
-      zoom = dialog.animate([{ transform: 'none', opacity: 1 }, zoomOrigin()],
-        { duration: 230, easing: 'cubic-bezier(.4, 0, .35, 1)', fill: 'forwards' });
+      zoom = surface.animate([{}, zoomOrigin()],
+        { duration: 300, easing: 'cubic-bezier(.38, 0, .22, 1)', fill: 'forwards' });
     }
     zoom.onfinish = finishZoom;
   }
   function syncZoom() {
     enlarge.hidden = !canEnlarge.matches || !dialog.showModal;
-    if (enlarge.hidden && dialog.open) finishZoom();
+    card.hidden = !dialog.showModal;
+    if (dialog.open && !opener.getClientRects().length) finishZoom();
   }
   syncZoom();
-  canEnlarge.addEventListener('change', syncZoom);
+  window.addEventListener('resize', syncZoom);
   reduced.addEventListener('change', () => {
     if (reduced.matches && zoom?.playState === 'running') zoom.finish();
   });
-  enlarge.addEventListener('click', () => {
+  function expand(e) {
     if (dialog.open) return;
-    dialog.append(stage, status);
+    opener = e.currentTarget;
+    dialog.classList.toggle('card-view', opener === card);
+    dialog.setAttribute('aria-label', opener === card ? '分机卡' : '放大电话');
+    surface.append(opener === card || scene.classList.contains('show-photo') ? stage : figure);
+    dialog.append(status);
     dialog.showModal();
     alignCard();
-    enlarge.setAttribute('aria-expanded', 'true');
-    if (!reduced.matches && dialog.animate) {
-      zoom = dialog.animate([zoomOrigin(), { transform: 'none', opacity: 1 }],
-        { duration: 340, easing: 'cubic-bezier(.22, .72, .2, 1)', fill: 'backwards' });
+    opener.setAttribute('aria-expanded', 'true');
+    if (!reduced.matches && surface.animate) {
+      zoom = surface.animate([zoomOrigin(), {}],
+        { duration: 420, easing: 'cubic-bezier(.28, .08, .16, 1)', fill: 'backwards' });
     }
     dialog.classList.add('expanded');
-  });
+  }
+  enlarge.addEventListener('click', expand);
+  card.addEventListener('click', expand);
   document.querySelector('#close-phone').addEventListener('click', collapse);
   dialog.addEventListener('click', e => {
-    if (e.target !== dialog) return;
-    const box = dialog.getBoundingClientRect();
-    if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) collapse();
+    if (e.target === dialog || e.target === surface || e.target === figure) collapse();
   });
   dialog.addEventListener('cancel', e => {
     e.preventDefault();

@@ -292,6 +292,8 @@ main { flex: 1 0 auto; }
     animation: paper-in 205ms 95ms ease-out both;
   }
   ::view-transition-group(masthead) { z-index: 1; }
+  ::view-transition-old(masthead) { animation: paper-out 85ms ease-out both; }
+  ::view-transition-new(masthead) { animation: paper-in 130ms 75ms ease-out both; }
   ::view-transition { pointer-events: none; }
 }
 @keyframes paper-out { to { opacity: 0; } }
@@ -461,11 +463,6 @@ main { flex: 1 0 auto; }
   display: grid;
   place-items: center;
   aspect-ratio: 396 / 327;
-  transition: opacity 180ms ease-in;
-}
-.phone-scene:has(#phone-dialog.expanded) .phone-frame {
-  opacity: 0;
-  transition: opacity 120ms ease-out;
 }
 .show-photo .phone-frame { aspect-ratio: 1080 / 1040; }
 .show-photo .telephone-figure,
@@ -562,50 +559,75 @@ main { flex: 1 0 auto; }
   line-height: 1.45;
 }
 #line-status:not(:empty) + .message-count { display: none; }
+/* Zoom the live drawing or the live photograph. Only the surrounding UI fades. */
 #phone-dialog {
-  margin: auto;
-  width: min(94vw, 146dvh, 90rem);
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
   max-width: none;
   max-height: none;
+  margin: 0;
   padding: 0;
-  border: none;
-  border-radius: 12px;
+  overflow: hidden;
+  border: 0;
   color: var(--ink);
-  background: var(--desk-bg);
+  background: transparent;
 }
-#phone-dialog::backdrop {
-  background: rgb(12 16 21 / 58%);
+#phone-dialog[open] { display: grid; place-content: center; }
+.zoom-surface { width: min(98vw, 102dvh, 68rem); }
+.show-photo .zoom-surface {
+  container: compact / inline-size;
+  width: min(98vw, 87dvh, 750px);
+}
+#phone-dialog.card-view .zoom-surface {
+  container: none;
+  width: min(94vw, 146dvh, 90rem);
+}
+.zoom-surface .phone-stage { border-radius: 10px; }
+#show-card {
+  background: none;
+  color: var(--accent);
+  min-height: 44px;
+  padding: 0;
+  font: inherit;
+  border: 0;
+  cursor: pointer;
+}
+#phone-dialog::backdrop, #close-phone, #phone-dialog #line-status {
   opacity: 0;
-  transition: opacity 210ms ease;
+  transition: opacity 230ms ease;
 }
-#phone-dialog.expanded::backdrop { opacity: 1; }
+#phone-dialog::backdrop { background: var(--paper); }
+#phone-dialog.expanded::backdrop, #phone-dialog.expanded #close-phone,
+#phone-dialog.expanded #line-status { opacity: 1; }
 #phone-dialog #line-status {
   position: absolute;
-  inset: 0 15% auto;
+  inset: 0 4rem auto;
   text-align: center;
   white-space: nowrap;
   text-overflow: ellipsis;
-  line-height: 44px;
+  line-height: 56px;
 }
 #close-phone {
   position: absolute;
   z-index: 2;
-  top: 0.65rem;
-  right: 0.65rem;
+  top: 6px;
+  right: 12px;
   border-radius: 50%;
   background: var(--paper);
 }
 html:has(#phone-dialog[open]) { overflow: hidden; }
-
-/* Use the wider-spaced mobile keypad and keep the close button off the handset. */
 @media (max-width: 899px), (max-height: 559px) {
-  #phone-dialog {
-    container: compact / inline-size;
-    width: min(100vw - 1rem, 100dvh - 4rem, 43rem);
-    padding-top: 48px;
+  #show-card { display: none; }
+}
+@media (max-width: 520px) {
+  .phone-scene:not(.show-photo) .zoom-surface:has(.telephone-figure:not(.exploded)) {
+    width: min(115vw, 102dvh);
   }
-  #close-phone { top: 2px; right: 4px; background: transparent; }
-  #phone-dialog #line-status { inset-inline: 3rem; line-height: 48px; }
+}
+@media (max-height: 600px) {
+  #close-phone { top: 0; right: 4px; }
+  #phone-dialog #line-status { line-height: 44px; }
 }
 
 .stage-bg,
@@ -1102,8 +1124,8 @@ html:has(#phone-dialog[open]) { overflow: hidden; }
 
 /* Exclusive non-overlapping 44x44px touch targets on 390px mobile wide-pitch keypad */
 .keypad-mobile .key-hit {
-  width: 44px;
-  height: 44px;
+  width: 13cqw;
+  height: 12cqw;
   min-width: 44px;
   min-height: 44px;
 }
@@ -1145,7 +1167,7 @@ html:has(#phone-dialog[open]) { overflow: hidden; }
 }
 
 .keypad-mobile .legend-num {
-  font-size: clamp(13px, 3.8cqw, 17px);
+  font-size: max(13px, 3.8cqw);
 }
 
 .legend-sub {
@@ -1158,7 +1180,7 @@ html:has(#phone-dialog[open]) { overflow: hidden; }
 }
 
 .keypad-mobile .legend-sub {
-  font-size: 7px;
+  font-size: max(7px, 1.9cqw);
 }
 
 .legend-vacant {
@@ -1295,8 +1317,70 @@ html:has(#phone-dialog[open]) { overflow: hidden; }
 
 .back-link { max-width: 42rem; margin: 2rem auto 0; font-size: 0.92rem; font-weight: 500; color: var(--accent); }
 .back-link a { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0; }
-.page-post .back-link a { min-height: 44px; }
-.page-post .back-link a:hover { color: var(--accent-hover); }
+.site-header .hang-up { gap: 0.4rem; color: var(--accent); font-weight: 500; }
+.page-post .site-header .hang-up:hover { color: var(--accent-hover); }
+.reading-column { min-width: 0; overflow-wrap: anywhere; }
+.post-content :is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: calc(var(--nav-height) + 1.5rem); }
+#toc-toggle {
+  display: none;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#post-toc {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+#post-toc strong { display: block; margin-bottom: 0.6rem; color: var(--ink); }
+#post-toc a { display: block; padding: 0.55rem 0 0.55rem calc(var(--depth) * 0.85rem); }
+#post-toc a:focus-visible { outline-offset: -2px; }
+#post-toc a:hover, #post-toc a[aria-current], #toc-toggle[aria-expanded="true"] { color: var(--accent); }
+#post-toc a[aria-current] { font-weight: 600; }
+@media (min-width: 900px) {
+  .page-post main:has(#post-toc) {
+    width: var(--layout-width);
+    display: grid;
+    grid-template-columns: clamp(11rem, 18vw, 12rem) minmax(0, 42rem) 1fr;
+    align-items: start;
+  }
+  #post-toc {
+    position: sticky;
+    top: calc(var(--nav-height) + 3.5rem);
+    max-height: calc(100dvh - var(--nav-height) - 5rem);
+    overflow-y: auto;
+    margin-right: 2rem;
+    padding-top: 0.55rem;
+  }
+}
+@media (max-width: 899px) {
+  #toc-toggle:not([hidden]) { display: block; }
+  #post-toc { padding-bottom: 1.5rem; }
+  #post-toc a { min-height: 44px; }
+  .page-post:has(#toc-toggle:not([hidden])) #post-toc {
+    position: fixed;
+    z-index: 35;
+    inset: calc(var(--nav-height) + 1px) 0 auto;
+    overflow-y: auto;
+    max-height: 65dvh;
+    padding: 0.75rem max(1.25rem, (100vw - 42rem) / 2);
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 12px 18px rgb(0 0 0 / 6%);
+  }
+  .page-post:has(#toc-toggle:not([hidden])) #post-toc strong { display: none; }
+}
+@media (max-width: 460px) {
+  .page-post .brand { display: none; }
+  .page-post .site-header nav { width: 100%; }
+  .page-post .site-header .hang-up { margin-right: auto; padding-left: 0; }
+}
 
 .not-found { max-width: 32rem; margin: clamp(3rem, 10vw, 5.5rem) auto; text-align: center; }
 .not-found-code { margin: 0; font-family: var(--mono); font-size: clamp(4.2rem, 12vw, 5.6rem); font-weight: 700; line-height: 1; color: var(--accent); }

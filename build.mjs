@@ -95,7 +95,7 @@ function parseTableRow(row) {
     .map((c) => c.trim());
 }
 
-function markdown(src) {
+function markdown(src, headings, ids = new Set(['top', 'main-content', 'post-toc', 'toc-toggle', 'theme-toggle', 'sound-toggle'])) {
   const lines = src.replace(/\r\n/g, '\n').split('\n');
   const out = [];
   let i = 0;
@@ -125,7 +125,14 @@ function markdown(src) {
     let m;
     if ((m = line.match(/^(#{1,6})\s+(.*)$/))) {
       const lv = m[1].length;
-      out.push(`<h${lv} id="${slugify(m[2])}">${inline(m[2])}</h${lv}>`);
+      const base = slugify(m[2]);
+      let id = base;
+      for (let n = 2; ids.has(id); n++) id = base + '-' + n;
+      ids.add(id);
+      const content = inline(m[2]);
+      const label = content.replace(/<img [^>]*alt="([^"]*)"[^>]*>/g, '$1').replace(/<[^>]+>/g, '').trim();
+      if (label) headings?.push({ id, level: lv, label });
+      out.push(`<h${lv} id="${id}" tabindex="-1">${content}</h${lv}>`);
       i++;
       continue;
     }
@@ -137,7 +144,7 @@ function markdown(src) {
     if (/^>\s?/.test(line)) {
       const buf = [];
       while (i < lines.length && /^>\s?/.test(lines[i])) buf.push(lines[i++].replace(/^>\s?/, ''));
-      out.push(`<blockquote>${markdown(buf.join('\n'))}</blockquote>`);
+      out.push(`<blockquote>${markdown(buf.join('\n'), null, ids)}</blockquote>`);
       continue;
     }
     if (
@@ -228,6 +235,8 @@ function parsePost(file) {
   const dateMatch = base.match(/^(\d{4}-\d{2}-\d{2})-(.*)$/);
   const slug = meta.slug || (dateMatch ? dateMatch[2] : base);
   const date = meta.date || (dateMatch ? dateMatch[1] : '1970-01-01');
+  const headings = [];
+  const html = markdown(body, headings);
   return {
     slug,
     date,
@@ -236,7 +245,8 @@ function parsePost(file) {
     tags: meta.tags ? meta.tags.split(',').map((t) => t.trim()).filter(Boolean) : [],
     draft: meta.draft === 'true',
     body,
-    html: markdown(body),
+    html,
+    headings,
     readingTime: Math.max(1, Math.round(body.replace(/\s/g, '').length / 400)),
   };
 }
@@ -253,18 +263,21 @@ function loadPhoneMetrics() {
 }
 
 // ---------- layout ----------
-function layout({ title, description, body, url, pageClass = '', extraHead = '', extraScript = '' }) {
+function layout({ title, description, body, url, pageClass = '', extraHead = '', extraScript = '', hasToc = false }) {
   const fullTitle = title ? `${title} · ${SITE.title}` : SITE.title;
   const desc = description || SITE.description;
   const isPost = pageClass.includes('page-post');
   const isHome = pageClass.includes('page-home');
   const hasPhone = isHome || isPost || pageClass === 'page-about';
-  const navHtml = SITE.nav
+  const navLinks = SITE.nav
+    .filter(n => !isPost || n.href !== '/')
     .map((n) => {
-      const active = n.href === '/' ? url === '/' || url.startsWith('/posts/') : url === n.href;
+      const active = url === n.href;
       return `<a href="${n.href}"${active ? ' aria-current="page"' : ''}>${escapeHtml(n.label)}</a>`;
-    })
-    .join('\n        ');
+    });
+  if (hasToc) navLinks.unshift('<button id="toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" hidden>目录</button>');
+  if (isPost) navLinks.unshift(`<a class="hang-up" href="/" aria-label="挂断，返回首页">${ICONS.hangUp}挂断</a>`);
+  const navHtml = navLinks.join('\n        ');
 
   return `<!doctype html>
 <html lang="zh-CN">
@@ -699,7 +712,7 @@ function build() {
         <button type="button" id="take-apart" aria-pressed="false">拆解</button>
         <button type="button" id="show-photo" aria-pressed="false">实景</button>
         <button type="button" id="show-keys" aria-expanded="false" aria-controls="phone-keys">按键说明</button>
-        <button type="button" id="enlarge-phone" aria-label="放大电话实景" title="放大电话实景" aria-haspopup="dialog" aria-controls="phone-dialog" aria-expanded="false" hidden>
+        <button type="button" id="enlarge-phone" aria-label="放大电话" title="放大电话" aria-haspopup="dialog" aria-controls="phone-dialog" aria-expanded="false" hidden>
           <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/>
           </svg>
@@ -715,13 +728,15 @@ function build() {
       <a class="phone-service" data-pair-key="11" href="/feed.xml"><span class="svc-key">#</span><span>RSS</span></a>
     </div>
     <label><input type="checkbox" id="enable-shortcuts" checked>启用键盘快捷键</label>
+    <button type="button" id="show-card" aria-haspopup="dialog" aria-controls="phone-dialog" aria-expanded="false">查看分机卡</button>
   </div>
-  <dialog id="phone-dialog" aria-label="电话实景" aria-modal="true">
+  <dialog id="phone-dialog" aria-label="放大电话" aria-modal="true">
     <button type="button" id="close-phone" aria-label="收起电话" autofocus>
       <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
         <path d="m4 4 12 12M4 16 16 4"/>
       </svg>
     </button>
+    <div class="zoom-surface"></div>
   </dialog>
 </aside>`;
 
@@ -774,7 +789,16 @@ function build() {
 </nav>`
         : '';
 
-    const body = `<article class="post" data-slug="${escapeHtml(p.slug)}">
+    const hasToc = p.headings.length > 0;
+    const firstLevel = Math.min(...p.headings.map(h => h.level));
+    const toc = hasToc ? `<nav id="post-toc" aria-label="文章目录">
+  <strong>目录</strong>
+  ${p.headings.map(({id, label, level}) =>
+    `<a href="#${id}" style="--depth:${level - firstLevel}">${label}</a>`).join('\n  ')}
+</nav>` : '';
+    const body = `${toc}
+<div class="reading-column">
+<article class="post" data-slug="${escapeHtml(p.slug)}">
   <header class="post-header">
     <h1>${escapeHtml(p.title)}</h1>
     <div class="post-meta">
@@ -791,10 +815,11 @@ ${p.html}
   </div>
 </article>
 ${postNav}
-<p class="back-link"><a href="/" aria-label="挂断，返回首页">${ICONS.hangUp}挂断</a></p>`;
+</div>`;
     fs.writeFileSync(
       path.join(dir, 'index.html'),
-      layout({ title: p.title, description: p.summary, body, url: `/posts/${p.slug}/`, pageClass: 'page-post' })
+      layout({ title: p.title, description: p.summary, body, url: `/posts/${p.slug}/`, pageClass: 'page-post', hasToc,
+        extraScript: hasToc ? '<script type="module" src="/contents.js"></script>\n' : '' })
     );
   }
 
