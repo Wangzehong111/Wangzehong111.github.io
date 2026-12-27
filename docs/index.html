@@ -68,77 +68,143 @@
 </header>
 <div class="site-shell">
   <main id="main-content">
-<section class="phone-scene" aria-label="酒店电话桌面总机">
-  <div class="phone-stage" id="phone-stage" style="--stage-scale:0.75">
-    <picture class="stage-bg stage-bg-desktop theme-light-only" aria-hidden="true">
-      <img src="/phone/phone-desktop-light.webp" alt="" width="1920" height="1120" decoding="async" fetchpriority="high">
-    </picture>
-    <picture class="stage-bg stage-bg-desktop theme-dark-only" aria-hidden="true">
-      <img src="/phone/phone-desktop-dark.webp" alt="" width="1920" height="1120" decoding="async" fetchpriority="high">
-    </picture>
-    <picture class="stage-bg stage-bg-mobile theme-light-only" aria-hidden="true">
-      <img src="/phone/phone-mobile-light.webp" alt="" width="1080" height="1040" decoding="async" fetchpriority="high">
-    </picture>
-    <picture class="stage-bg stage-bg-mobile theme-dark-only" aria-hidden="true">
-      <img src="/phone/phone-mobile-dark.webp" alt="" width="1080" height="1040" decoding="async" fetchpriority="high">
-    </picture>
-
-    <img class="stage-lifted stage-view-desktop theme-light-only" src="/phone/phone-desktop-lifted-light.webp" alt="" width="1920" height="1120" aria-hidden="true">
-    <img class="stage-lifted stage-view-desktop theme-dark-only" src="/phone/phone-desktop-lifted-dark.webp" alt="" width="1920" height="1120" aria-hidden="true">
-    <img class="stage-lifted stage-view-mobile theme-light-only" src="/phone/phone-mobile-lifted-light.webp" alt="" width="1080" height="1040" aria-hidden="true">
-    <img class="stage-lifted stage-view-mobile theme-dark-only" src="/phone/phone-mobile-lifted-dark.webp" alt="" width="1080" height="1040" aria-hidden="true">
-
-    <img class="stage-lamp stage-view-desktop theme-light-only" src="/phone/lamp-desktop-light.webp" alt="" aria-hidden="true"
-      style="left:32.0833%;top:23.0357%;width:11.0417%;height:18.9286%">
-    <img class="stage-lamp stage-view-desktop theme-dark-only" src="/phone/lamp-desktop-dark.webp" alt="" aria-hidden="true"
-      style="left:32.0833%;top:23.0357%;width:11.0417%;height:18.9286%">
-    <img class="stage-lamp stage-view-mobile theme-light-only" src="/phone/lamp-mobile-light.webp" alt="" aria-hidden="true"
-      style="left:21.4815%;top:25.8654%;width:10.9259%;height:11.3462%">
-    <img class="stage-lamp stage-view-mobile theme-dark-only" src="/phone/lamp-mobile-dark.webp" alt="" aria-hidden="true"
-      style="left:21.4815%;top:25.8654%;width:10.9259%;height:11.3462%">
-
-    <div class="receiver-travel" aria-hidden="true"></div>
-    <div class="cord" aria-hidden="true"></div>
-    <div class="light-pool" aria-hidden="true"></div>
-    <div class="desk-shadow" aria-hidden="true"></div>
-    <button type="button" id="handset" aria-label="提起听筒" title="提起听筒"></button>
-    <button type="button" id="message-lamp" aria-label="查看未读文章数"></button>
-    <div class="number-window" aria-hidden="true"><span>EXT</span><b>––</b></div>
-
-    <div class="faceplate-card" aria-label="印刷分机索引卡"
-      style="width:720px;height:480px;transform:scale(var(--stage-scale)) matrix3d(1.001362,-0.1151738,0,0.000049199,0.05760754,0.86550288,0,-0.0001409585,0,0,1,0,649.05,437.92,0,1)">
-      <div class="card-wing card-wing-left">
-        <div class="card-wing-head">
-          <span class="lamp-note"><span class="lamp-dot" aria-hidden="true"></span><span>红灯示新 · 按键直拨</span></span>
-        </div>
-        <div class="card-entry-list" id="card-left-list">
-          <a class="card-entry" href="/posts/hello-world/" data-pair-slot="0" data-ext="01" data-title="第一篇">
-            <span class="entry-num">01</span>
-            <span class="entry-body"><span class="entry-title">第一篇</span><span class="entry-hint">按 1 拨号</span></span>
-          </a>
-          <a class="card-entry" href="/posts/placeholder/" data-pair-slot="1" data-ext="02" data-title="第二篇占位">
-            <span class="entry-num">02</span>
-            <span class="entry-body"><span class="entry-title">第二篇占位</span><span class="entry-hint">按 2 拨号</span></span>
-          </a>
-        </div>
+<section class="desk-ledger" aria-labelledby="article-heading">
+  <div class="ledger-head">
+    <h1 id="article-heading">最新文章</h1>
+    <div class="filter-tabs" hidden role="group" aria-label="按标签筛选文章">
+        <button class="filter-tab" type="button" data-tag="" aria-pressed="true">全部</button>
+        <button class="filter-tab" type="button" data-tag="随笔" aria-pressed="false">随笔</button>
+        <button class="filter-tab" type="button" data-tag="笔记" aria-pressed="false">笔记</button>
+        <button class="filter-tab" type="button" data-tag="占位" aria-pressed="false">占位</button>
       </div>
-      <div class="card-center-gap">
-        <div class="card-nameplate" id="card-nameplate-text">HAMMER · SUITE</div>
+  </div>
+  <ul class="ledger-list" id="ledger-list">
+    <li class="ledger-item">
+    <a class="ledger-link" href="/posts/hello-world/">
+      <div class="ledger-meta">
+        <time datetime="2026-12-26">2026.12.26</time>
+        <span>1 分钟阅读</span>
+        <span class="ledger-tag">随笔</span>
       </div>
-      <div class="card-wing card-wing-right" id="card-right-wing">
-        <div class="card-brand">
-          <div class="card-brand-title">Hammer 的博客</div>
-          <div class="card-brand-desc">写点东西，占个位。</div>
-        </div>
-        <div class="card-service-list">
-          <a class="card-service" href="/about/" data-pair-key="10" data-ext="00" data-title="关于"><span class="svc-key">0</span><span class="svc-label">前台 · 关于</span></a>
-          <button class="card-service" type="button" data-action="redial" data-pair-key="9"><span class="svc-key">*</span><span class="svc-label">重拨 · 最近阅读</span></button>
-          <a class="card-service" href="/feed.xml" data-pair-key="11"><span class="svc-key">#</span><span class="svc-label">RSS 订阅</span></a>
-        </div>
+      <h2 class="ledger-title">第一篇</h2>
+      <p class="ledger-summary">博客搭好了，先占个位。</p>
+    </a>
+    <button hidden class="dial-post" type="button" data-pair-slot="0" aria-keyshortcuts="1" title="按 1 拨号阅读《第一篇》">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+        <path d="M4 3h4l2 5-2.6 2.4a16 16 0 0 0 6.2 6.2L16 14l5 2v4c0 1-1 1.5-2 1.4C10.4 20.4 3.6 13.6 2.6 5 2.5 4 3 3 4 3Z"/>
+      </svg>
+      <span>1</span>
+    </button>
+  </li>
+    <li class="ledger-item">
+    <a class="ledger-link" href="/posts/placeholder/">
+      <div class="ledger-meta">
+        <time datetime="2026-12-20">2026.12.20</time>
+        <span>1 分钟阅读</span>
+        <span class="ledger-tag">笔记</span><span class="ledger-tag">占位</span>
       </div>
+      <h2 class="ledger-title">第二篇占位</h2>
+      <p class="ledger-summary">再来一篇，看看列表排版。</p>
+    </a>
+    <button hidden class="dial-post" type="button" data-pair-slot="1" aria-keyshortcuts="2" title="按 2 拨号阅读《第二篇占位》">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+        <path d="M4 3h4l2 5-2.6 2.4a16 16 0 0 0 6.2 6.2L16 14l5 2v4c0 1-1 1.5-2 1.4C10.4 20.4 3.6 13.6 2.6 5 2.5 4 3 3 4 3Z"/>
+      </svg>
+      <span>2</span>
+    </button>
+  </li>
+  </ul>
+  <div class="group-pager ledger-pager" hidden>
+    <button class="pager-btn" type="button" data-page-dir="-1" aria-keyshortcuts="[">上一组</button>
+    <span class="pager-info">第 1 / 1 组</span>
+    <button class="pager-btn" type="button" data-page-dir="1" aria-keyshortcuts="]">下一组</button>
+  </div>
+</section>
+
+<aside class="phone-scene" aria-labelledby="phone-heading">
+  <div class="phone-head">
+    <h2 id="phone-heading" title="键盘 1–9 拨号，0 关于，* 重拨，# 订阅，Esc 挂机">分机直拨</h2>
+    <div class="line-info">
+      <div id="line-status" role="status" aria-atomic="true"></div>
+      <span class="message-count"><span class="lamp-dot" aria-hidden="true"></span><span></span></span>
     </div>
+    <button type="button" id="enlarge-phone" aria-label="放大电话" title="放大电话" aria-haspopup="dialog" hidden>
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/>
+      </svg>
+    </button>
+  </div>
+  <div class="phone-frame">
+    <div class="phone-stage" id="phone-stage" style="--stage-scale:0.75">
+      <picture class="stage-bg stage-bg-desktop theme-light-only" aria-hidden="true">
+        <img src="/phone/phone-desktop-light.webp" alt="" width="1920" height="1120" decoding="async" fetchpriority="high">
+      </picture>
+      <picture class="stage-bg stage-bg-desktop theme-dark-only" aria-hidden="true">
+        <img src="/phone/phone-desktop-dark.webp" alt="" width="1920" height="1120" decoding="async" fetchpriority="high">
+      </picture>
+      <picture class="stage-bg stage-bg-mobile theme-light-only" aria-hidden="true">
+        <img src="/phone/phone-mobile-light.webp" alt="" width="1080" height="1040" decoding="async" fetchpriority="high">
+      </picture>
+      <picture class="stage-bg stage-bg-mobile theme-dark-only" aria-hidden="true">
+        <img src="/phone/phone-mobile-dark.webp" alt="" width="1080" height="1040" decoding="async" fetchpriority="high">
+      </picture>
 
-    <div class="keypad-layer keypad-desktop" aria-label="实体拨号按键"><div class="key-slot" data-slot-wrap="0">
+      <img class="stage-lifted stage-view-desktop theme-light-only" src="/phone/phone-desktop-lifted-light.webp" alt="" width="1920" height="1120" aria-hidden="true">
+      <img class="stage-lifted stage-view-desktop theme-dark-only" src="/phone/phone-desktop-lifted-dark.webp" alt="" width="1920" height="1120" aria-hidden="true">
+      <img class="stage-lifted stage-view-mobile theme-light-only" src="/phone/phone-mobile-lifted-light.webp" alt="" width="1080" height="1040" aria-hidden="true">
+      <img class="stage-lifted stage-view-mobile theme-dark-only" src="/phone/phone-mobile-lifted-dark.webp" alt="" width="1080" height="1040" aria-hidden="true">
+
+      <img class="stage-lamp stage-view-desktop theme-light-only" src="/phone/lamp-desktop-light.webp" alt="" aria-hidden="true"
+        style="left:32.0833%;top:23.0357%;width:11.0417%;height:18.9286%">
+      <img class="stage-lamp stage-view-desktop theme-dark-only" src="/phone/lamp-desktop-dark.webp" alt="" aria-hidden="true"
+        style="left:32.0833%;top:23.0357%;width:11.0417%;height:18.9286%">
+      <img class="stage-lamp stage-view-mobile theme-light-only" src="/phone/lamp-mobile-light.webp" alt="" aria-hidden="true"
+        style="left:21.4815%;top:25.8654%;width:10.9259%;height:11.3462%">
+      <img class="stage-lamp stage-view-mobile theme-dark-only" src="/phone/lamp-mobile-dark.webp" alt="" aria-hidden="true"
+        style="left:21.4815%;top:25.8654%;width:10.9259%;height:11.3462%">
+
+      <div class="receiver-travel" aria-hidden="true"></div>
+      <div class="cord" aria-hidden="true"></div>
+      <div class="light-pool" aria-hidden="true"></div>
+      <div class="desk-shadow" aria-hidden="true"></div>
+      <button type="button" id="handset" aria-label="提起听筒" title="提起听筒"></button>
+      <button type="button" id="message-lamp" aria-label="查看未读文章数"></button>
+      <div class="number-window" aria-hidden="true"><span>EXT</span><b>––</b></div>
+
+      <div class="faceplate-card" aria-label="印刷分机索引卡"
+        style="width:720px;height:480px;transform:scale(var(--stage-scale)) matrix3d(1.001362,-0.1151738,0,0.000049199,0.05760754,0.86550288,0,-0.0001409585,0,0,1,0,649.05,437.92,0,1)">
+        <div class="card-wing card-wing-left">
+          <div class="card-wing-head">
+            <span class="lamp-note"><span class="lamp-dot" aria-hidden="true"></span><span>红灯示新 · 按键直拨</span></span>
+          </div>
+          <div class="card-entry-list" id="card-left-list">
+            <a class="card-entry" href="/posts/hello-world/" data-pair-slot="0" data-ext="01" data-title="第一篇">
+              <span class="entry-num">01</span>
+              <span class="entry-body"><span class="entry-title">第一篇</span><span class="entry-hint">按 1 拨号</span></span>
+            </a>
+          <a class="card-entry" href="/posts/placeholder/" data-pair-slot="1" data-ext="02" data-title="第二篇占位">
+              <span class="entry-num">02</span>
+              <span class="entry-body"><span class="entry-title">第二篇占位</span><span class="entry-hint">按 2 拨号</span></span>
+            </a>
+          </div>
+        </div>
+        <div class="card-center-gap">
+          <div class="card-nameplate" id="card-nameplate-text">HAMMER · SUITE</div>
+        </div>
+        <div class="card-wing card-wing-right" id="card-right-wing">
+          <div class="card-brand">
+            <div class="card-brand-title">Hammer 的博客</div>
+            <div class="card-brand-desc">写点东西，占个位。</div>
+          </div>
+          <div class="card-service-list">
+            <a class="card-service" href="/about/" data-pair-key="10" data-ext="00" data-title="关于"><span class="svc-key">0</span><span class="svc-label">前台 · 关于</span></a>
+            <button class="card-service" type="button" data-action="redial" data-pair-key="9"><span class="svc-key">*</span><span class="svc-label">重拨 · 最近阅读</span></button>
+            <a class="card-service" href="/feed.xml" data-pair-key="11"><span class="svc-key">#</span><span class="svc-label">RSS 订阅</span></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="keypad-layer keypad-desktop" aria-label="实体拨号按键"><div class="key-slot" data-slot-wrap="0">
         <span class="key-down-patch" data-patch-idx="0" aria-hidden="true"
           style="left:42.8125%;top:34.7321%;width:8.3333%;height:13.5714%;background-position:0% 0.0000%"></span>
         <a class="key-hit key-post"
@@ -296,7 +362,7 @@
           </span>
         </a>
       </div></div>
-    <div class="keypad-layer keypad-mobile" aria-label="实体拨号按键"><div class="key-slot" data-slot-wrap="0">
+      <div class="keypad-layer keypad-mobile" aria-label="实体拨号按键"><div class="key-slot" data-slot-wrap="0">
         <span class="key-down-patch" data-patch-idx="0" aria-hidden="true"
           style="left:28.5185%;top:35.0962%;width:16.2963%;height:11.9231%;background-position:0% 0.0000%"></span>
         <a class="key-hit key-post"
@@ -454,54 +520,21 @@
           </span>
         </a>
       </div></div>
-  </div>
-
-  <div id="line-status" role="status" aria-atomic="true"></div>
-  <div class="mobile-directory" aria-label="手机分机索引">
-    <div class="mob-head">
-      <div class="mob-title-group">
-        <span class="mob-brand">分机目录</span>
-        <span class="mob-note"><span class="lamp-dot" aria-hidden="true"></span><span>点键或条目直拨</span></span>
-      </div>
-    </div>
-    <div class="mob-list" id="mobile-post-list"></div>
-    <div class="group-pager mob-pager" hidden>
-      <button class="pager-btn" type="button" data-page-dir="-1">上一组</button>
-      <span class="pager-info">第 1 / 1 组</span>
-      <button class="pager-btn" type="button" data-page-dir="1">下一组</button>
-    </div>
-    <div class="mob-services">
-      <a class="mob-svc" data-pair-key="10" href="/about/" data-ext="00" data-title="关于"><span class="svc-key">0</span><span>关于</span></a>
-      <button class="mob-svc" data-pair-key="9" type="button" data-action="redial"><span class="svc-key">*</span><span>重拨</span></button>
-      <a class="mob-svc" data-pair-key="11" href="/feed.xml"><span class="svc-key">#</span><span>RSS</span></a>
     </div>
   </div>
-</section>
-
-<section class="desk-ledger" aria-label="文章筛选与目录档案">
-  <div class="ledger-head">
-    <div class="ledger-heading">
-      <h1>Hammer 的博客</h1>
-      <p>写点东西，占个位。</p>
-    </div>
-    <div class="filter-tabs" role="group" aria-label="按标签筛选文章">
-        <button class="filter-tab" type="button" data-tag="" aria-pressed="true">全部</button>
-        <button class="filter-tab" type="button" data-tag="随笔" aria-pressed="false">随笔</button>
-        <button class="filter-tab" type="button" data-tag="笔记" aria-pressed="false">笔记</button>
-        <button class="filter-tab" type="button" data-tag="占位" aria-pressed="false">占位</button>
-      </div>
+  <div class="phone-services">
+    <a class="phone-service" data-pair-key="10" href="/about/" data-ext="00" data-title="关于"><span class="svc-key">0</span><span>关于</span></a>
+    <button class="phone-service" data-pair-key="9" type="button" data-action="redial"><span class="svc-key">*</span><span>重拨</span></button>
+    <a class="phone-service" data-pair-key="11" href="/feed.xml"><span class="svc-key">#</span><span>RSS</span></a>
   </div>
-
-  <div class="group-pager ledger-pager" hidden>
-    <button class="pager-btn" type="button" data-page-dir="-1">上一组</button>
-    <span class="pager-info">第 1 / 1 组</span>
-    <button class="pager-btn" type="button" data-page-dir="1">下一组</button>
-  </div>
-
-  <ul class="ledger-list" id="ledger-list"></ul>
-
-  <p class="desk-kbd-hint">键盘：1–9 拨号 · 0 关于 · * 重拨 · # RSS · Esc 挂机 · [ / ] 翻组</p>
-</section>
+  <dialog id="phone-dialog" aria-label="放大电话">
+    <button type="button" id="close-phone" aria-label="收起电话" autofocus>
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+        <path d="m4 4 12 12M4 16 16 4"/>
+      </svg>
+    </button>
+  </dialog>
+</aside>
   </main>
   <footer class="site-footer">
     <span class="footer-copy">© 2026 Hammer</span>

@@ -1,3 +1,4 @@
+import { articleRow, escapeHtml as esc } from './ledger.mjs';
 import { announce, play, setSound, silence } from './line.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -5,8 +6,6 @@ const sound = document.querySelector('#sound-toggle');
 const stage = document.querySelector('#phone-stage');
 const plainClick = e => !e.button && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
 const fmt = n => String(n).padStart(2, '0');
-const esc = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
-  .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
 // Read flags are per slug, independent of sorting, filtering and concurrent tabs.
 function get(key) {
@@ -62,10 +61,12 @@ function setupReading() {
 
   // Speak in the receiving document so navigation never waits for or cuts off the voice.
   const transfer = takeTransfer();
-  if (transfer) {
-    document.body.classList.add('connected');
-    if (slug && transfer.sound) announce(transfer.ext, document.querySelector('h1').textContent);
+  if (!transfer) {
+    document.querySelector('.back-link span').textContent = '返回文章列表';
+    return;
   }
+  document.body.classList.add('connected');
+  if (slug && transfer.sound) announce(transfer.ext, document.querySelector('h1').textContent);
   document.addEventListener('click', e => {
     const link = e.target.closest('a[href="/"]');
     if (!link || !plainClick(e)) return;
@@ -143,34 +144,20 @@ function setupPhone() {
     const entries = group.map((p, i) => {
       const attrs = ' href="/posts/' + esc(p.slug) + '/" data-pair-slot="' + i
         + '" data-ext="' + p.ext + '" data-title="' + esc(p.title) + '"';
-      const title = esc(p.title), date = esc(p.date);
-      return {
-        card: '<a class="card-entry"' + attrs + '><span class="entry-num">' + p.ext
-          + '</span><span class="entry-body"><span class="entry-title">' + title
-          + '</span><span class="entry-hint">按 ' + (i + 1) + ' 拨号</span></span></a>',
-        mobile: '<a class="mob-entry"' + attrs + '><span class="mob-badge">' + (i + 1)
-          + '</span><span class="mob-copy"><span class="mob-title">' + title
-          + '</span><span class="mob-meta">分机 ' + p.ext + ' · ' + date
-          + '</span></span><span class="mob-arrow" aria-hidden="true">→</span></a>',
-        ledger: '<li class="ledger-item"><a class="ledger-link"' + attrs
-          + '><span class="ledger-ext">EXT ' + p.ext + '</span><span class="ledger-main">'
-          + '<span class="ledger-title">' + title + '</span>'
-          + (p.summary ? '<span class="ledger-summary">' + esc(p.summary) + '</span>' : '')
-          + '</span><span class="ledger-meta"><time datetime="' + date + '">' + date + '</time>'
-          + '<span>' + (p.readingTime || 1) + ' 分钟</span>'
-          + (p.tags || []).map(t => '<span class="ledger-tag">' + esc(t) + '</span>').join('')
-          + '</span></a></li>',
-      };
+      return '<a class="card-entry"' + attrs + '><span class="entry-num">' + p.ext
+        + '</span><span class="entry-body"><span class="entry-title">' + esc(p.title)
+        + '</span><span class="entry-hint">按 ' + (i + 1) + ' 拨号</span></span></a>';
     });
-    document.querySelector('#card-left-list').innerHTML = entries.slice(0, 5).map(e => e.card).join('')
+    document.querySelector('#card-left-list').innerHTML = entries.slice(0, 5).join('')
       || '<p class="card-empty">当前筛选暂无文章</p>';
     wing.innerHTML = entries.length > 5
       ? '<div class="card-wing-head">分机索引</div><div class="card-entry-list">'
-        + entries.slice(5).map(e => e.card).join('') + '</div>'
+        + entries.slice(5).join('') + '</div>'
       : services;
-    document.querySelector('#mobile-post-list').innerHTML = entries.map(e => e.mobile).join('')
-      || '<p class="mob-empty">当前筛选暂无文章</p>';
-    document.querySelector('#ledger-list').innerHTML = entries.map(e => e.ledger).join('');
+    const list = document.querySelector('#ledger-list');
+    list.innerHTML = group.map(articleRow).join('') || '<li class="ledger-empty">暂无文章</li>';
+    list.querySelectorAll('.dial-post').forEach(button => { button.hidden = false; });
+    document.querySelector('#article-heading').textContent = tag || '最新文章';
     document.querySelectorAll('.group-pager').forEach(pager => {
       pager.hidden = pages <= 1;
       pager.querySelector('.pager-info').textContent = '第 ' + (page + 1) + ' / ' + pages + ' 组';
@@ -189,7 +176,7 @@ function setupPhone() {
     lamp.title = label;
     lamp.setAttribute('aria-label', '留言灯，' + label);
     document.querySelector('.lamp-note span:last-child').textContent = label + ' · 按键直拨';
-    document.querySelector('.mob-note span:last-child').textContent = label + ' · 点按直拨';
+    document.querySelector('.message-count span:last-child').textContent = label;
     group.forEach((p, i) => {
       const isNew = fresh.has(p);
       document.querySelectorAll('[data-slot="' + i + '"], [data-pair-slot="' + i + '"]').forEach(el => {
@@ -342,6 +329,11 @@ function setupPhone() {
     window.addEventListener(event, () => { if (!releaseTimer) press(null); });
   }
   document.addEventListener('click', e => {
+    // Article links keep native navigation, including new tabs and context menus.
+    if (e.target.closest('.ledger-link') && plainClick(e)) {
+      hangUp(false);
+      return;
+    }
     const el = e.target.closest(selector);
     if (el && plainClick(e)) {
       e.preventDefault();
@@ -362,7 +354,13 @@ function setupPhone() {
   document.addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing || e.repeat ||
       e.target.matches('input,textarea,select') || e.target.isContentEditable) return;
-    if (e.key === 'Escape') return hangUp();
+    if (e.key === 'Escape') {
+      if (state !== 'idle') {
+        e.preventDefault();
+        hangUp();
+      }
+      return;
+    }
     const index = digits.indexOf(e.key);
     if (index !== -1) {
       e.preventDefault();
@@ -394,7 +392,8 @@ function setupPhone() {
   }
   stage.addEventListener('pointermove', e => {
     if (reduced.matches || e.pointerType === 'touch') return;
-    moveLight(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5);
+    const box = stage.getBoundingClientRect();
+    moveLight((e.clientX - box.left) / box.width - 0.5, (e.clientY - box.top) / box.height - 0.5);
   }, { passive: true });
   stage.addEventListener('pointerleave', () => moveLight(0, 0));
   reduced.addEventListener('change', () => {
@@ -404,6 +403,38 @@ function setupPhone() {
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => stage.classList.toggle('out-of-view', !entry.isIntersecting)).observe(stage);
   }
+  // Move the same interactive phone into the large view to preserve the call state.
+  const phoneFrame = document.querySelector('.phone-frame');
+  const dialog = document.querySelector('#phone-dialog');
+  const enlarge = document.querySelector('#enlarge-phone');
+  const curtain = document.querySelector('.dial-curtain');
+  const lineInfo = status.parentElement;
+  const canEnlarge = matchMedia('(min-width: 900px) and (min-height: 560px)');
+  function syncZoom() {
+    enlarge.hidden = !canEnlarge.matches || !dialog.showModal;
+    if (enlarge.hidden && dialog.open) dialog.close();
+  }
+  syncZoom();
+  canEnlarge.addEventListener('change', syncZoom);
+  enlarge.addEventListener('click', () => {
+    dialog.append(stage, status, curtain);
+    dialog.showModal();
+    alignCard();
+  });
+  document.querySelector('#close-phone').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', e => {
+    if (e.target === dialog) dialog.close();
+  });
+  dialog.addEventListener('close', () => {
+    phoneFrame.append(stage);
+    lineInfo.prepend(status);
+    document.body.append(curtain);
+    alignCard();
+    if (!enlarge.hidden) enlarge.focus({ preventScroll: true });
+  });
+
+  const tabs = document.querySelector('.filter-tabs');
+  if (tabs) tabs.hidden = false;
   document.addEventListener('hotelphone:refresh', () => { hangUp(false); readPosts(); });
   window.addEventListener('storage', e => {
     if (!e.key || e.key.startsWith('phone.read.')) syncMessages();
