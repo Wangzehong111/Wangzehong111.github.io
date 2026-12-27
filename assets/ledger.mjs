@@ -3,18 +3,22 @@ export const escapeHtml = value => String(value)
   .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
 export function articleRow(post, index) {
+  const figure = post.tags?.includes('笔记') ? 'journal' : 'terminal';
   const title = escapeHtml(post.title);
   const date = escapeHtml(post.date);
   const tags = (post.tags || []).map(tag => `<span class="ledger-tag">${escapeHtml(tag)}</span>`).join('');
   return `<li class="ledger-item">
     <a class="ledger-link" href="/posts/${escapeHtml(post.slug)}/">
-      <div class="ledger-meta">
-        <time datetime="${date}">${date.replaceAll('-', '.')}</time>
-        <span>${post.readingTime || 1} 分钟阅读</span>
-        ${tags}
+      <svg class="entry-figure" aria-hidden="true"><use href="#${figure}"/></svg>
+      <div class="entry-text">
+        <div class="ledger-meta">
+          <time datetime="${date}">${date.replaceAll('-', '.')}</time>
+          <span>${post.readingTime || 1} 分钟阅读</span>
+          ${tags}
+        </div>
+        <h2 class="ledger-title">${title}</h2>
+        ${post.summary ? `<p class="ledger-summary">${escapeHtml(post.summary)}</p>` : ''}
       </div>
-      <h2 class="ledger-title">${title}</h2>
-      ${post.summary ? `<p class="ledger-summary">${escapeHtml(post.summary)}</p>` : ''}
     </a>
     <button hidden class="dial-post" type="button" data-pair-slot="${index}" aria-keyshortcuts="${index + 1}" title="按 ${index + 1} 拨号阅读《${title}》">
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">

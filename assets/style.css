@@ -6,6 +6,8 @@
 
 :root {
   color-scheme: light;
+  --rule: #8d8f90;
+  --figure-paper: #fafafa;
   --desk-bg: var(--phone-edge-light, #e8ebee);
   --paper: #fff;
   --paper-card: #f6f7f9;
@@ -38,6 +40,8 @@
 
 [data-theme="dark"] {
   color-scheme: dark;
+  --rule: #73767a;
+  --figure-paper: #1d1f21;
   --desk-bg: var(--phone-edge-dark, #25282d);
   --paper: #141619;
   --paper-card: #1e2125;
@@ -251,7 +255,7 @@ main { flex: 1 0 auto; }
 
 /* Reading order stays the same when the phone moves below the articles. */
 .page-home {
-  --home-width: min(69rem, 100% - 6rem);
+  --home-width: min(72rem, 100% - 6rem);
   background: var(--paper);
 }
 .page-home :focus-visible { scroll-margin-top: calc(var(--nav-height) + 1rem); }
@@ -265,20 +269,18 @@ main { flex: 1 0 auto; }
   width: var(--home-width);
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 22.5rem;
-  gap: clamp(3rem, 6.5vw, 6rem);
+  grid-template-columns: minmax(0, 1fr) 25rem;
+  gap: clamp(2.5rem, 5.2vw, 5rem);
   align-items: start;
   padding-block: clamp(3rem, 8vh, 6rem) 5rem;
 }
 .desk-ledger { min-width: 0; }
-.ledger-head, .phone-head {
+.ledger-head {
   display: flex;
   align-items: center;
   gap: 0.5rem 1rem;
   min-height: 3.25rem;
   margin-bottom: 1.15rem;
-}
-.ledger-head {
   justify-content: space-between;
   flex-wrap: wrap;
 }
@@ -303,9 +305,22 @@ main { flex: 1 0 auto; }
 }
 .ledger-link {
   min-width: 0;
-  padding: 2.35rem 1.2rem 2.35rem 0;
+  display: grid;
+  grid-template-columns: clamp(6rem, 10.5vw, 9.5rem) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1rem, 2vw, 2rem);
+  padding: 1.55rem 1.1rem 1.55rem 0;
   overflow-wrap: anywhere;
 }
+.entry-figure {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 5px 4px #25232014);
+  transition: transform .32s var(--ease-out);
+}
+.ledger-link:is(:hover, :focus-visible) .entry-figure { transform: translateY(-4px); }
 .ledger-meta {
   display: flex;
   align-items: baseline;
@@ -377,17 +392,11 @@ main { flex: 1 0 auto; }
 .dial-post:is(:hover, :focus-visible, .is-paired)::before { border-color: var(--accent-line); }
 .dial-post.is-pressed::before { box-shadow: inset 0 2px 4px #13273a24; }
 
-/* The compact view uses the existing wide-pitch keypad and its 44px targets. */
+/* The drawing and the original photograph share one set of controls. */
 .phone-scene {
   position: sticky;
   top: calc(var(--nav-height) + 1.5rem);
   min-width: 0;
-}
-.phone-head h2 {
-  flex-shrink: 0;
-  font-size: 1.02rem;
-  font-weight: 620;
-  margin: 0 auto 0 0;
 }
 .message-count {
   display: inline-flex;
@@ -407,13 +416,100 @@ main { flex: 1 0 auto; }
 }
 #enlarge-phone { margin-inline: -0.5rem -0.8rem; }
 #enlarge-phone:hover, #close-phone:hover { color: var(--accent); }
+.plate {
+  margin: 0;
+  border: 1px solid var(--rule);
+  background: var(--figure-paper);
+  color: var(--ink);
+  position: relative;
+}
+.plate-heading, .plate-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding-inline: 1.15rem;
+  min-height: 50px;
+  font: 0.8rem/1.4 var(--mono);
+  color: var(--muted);
+}
+.plate-heading span { color: var(--ink); }
+.plate-heading h2 {
+  margin: 0 0 0 auto;
+  font: inherit;
+  letter-spacing: .12em;
+  color: inherit;
+}
+.plate-footer { min-height: 56px; }
+.plate-actions { display: flex; gap: 0.7rem; }
+.plate-actions button {
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  position: relative;
+  font: 500 .8rem/1 var(--sans);
+  min-height: 44px;
+  min-width: 46px;
+  color: var(--ink);
+  background: none;
+}
+.plate-actions button::after {
+  content: "";
+  position: absolute;
+  inset: 8px -2px;
+  border-radius: 2rem;
+  border: 1px solid var(--line-strong);
+}
+.plate-actions button:is(:hover,[aria-pressed="true"]) { color: var(--accent); }
+.plate-actions button:is(:hover,[aria-pressed="true"])::after { border-color: currentColor; }
 .phone-frame {
   container: compact / inline-size;
-  border-radius: 10px;
-  overflow: hidden;
-  background: var(--desk-bg);
-  aspect-ratio: 1080 / 1040;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 396 / 327;
 }
+.show-photo .phone-frame { aspect-ratio: 1080 / 1040; }
+.show-photo .telephone-figure,
+.phone-scene:not(.show-photo) .phone-frame .phone-stage { display: none; }
+.telephone-figure {
+  width: 100%;
+  display: block;
+  user-select: none;
+  overflow: visible;
+  touch-action: manipulation;
+}
+.telephone-figure [role="button"] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.telephone-figure [role="button"]:focus { outline: none; }
+.telephone-figure [role="button"]:focus-visible {
+  outline: none;
+  filter: drop-shadow(0 0 2px #fc5810);
+}
+.telephone-figure .key-beacon, .lamp-glow { opacity: 0; }
+.telephone-figure .is-unread .key-beacon { opacity: 1; }
+.phone-scene:not(.has-messages) .telephone-figure:not(.is-dialing) .figure-lamp:not(:focus-visible) {
+  filter: brightness(.57) saturate(.6);
+}
+.has-messages .lamp-glow { opacity: .6; animation: lamp-breathe 3.6s infinite ease-in-out; }
+.telephone-figure.is-dialing .lamp-glow { opacity: .85; animation: none; }
+.figure-key:is(.is-paired, .is-pressed, :focus-visible) .cap rect { fill: #d9531c; }
+.figure-key .cap { transition: transform 130ms var(--ease-out); }
+.figure-key.is-pressed .cap { transform: translateY(4px); }
+.assembly, .bottom-shell, .key-bank, .receiver, .wire, .inside {
+  transition: transform .52s cubic-bezier(.22,.75,.23,1), opacity .26s;
+}
+.inside, .callouts { opacity: 0; pointer-events: none; }
+.callouts { color: var(--muted); transition: opacity .12s; }
+.exploded .callouts { opacity: 1; transition-delay: .35s; }
+.raised .receiver { transform: translateY(-28px); }
+.wire { transform-origin: 70px 65px; transform-box: view-box; }
+.raised .wire { transform: scaleY(1.235); }
+.exploded .assembly { transform-origin: 124px -21.5px; transform: scale(.69); }
+.exploded .inside { opacity: 1; pointer-events: auto; }
+.exploded .bottom-shell { transform: translateY(76px); }
+.exploded .key-bank { transform: translateY(-52px); }
+.exploded .receiver { transform: translateY(-81px); }
+.exploded .wire { transform: scaleY(1.68); }
+.exploded [data-part]:hover { filter: drop-shadow(0 1px 2px #f05d1d85); }
 .phone-stage {
   position: relative;
   width: 100%;
@@ -1379,7 +1475,10 @@ body.connected::after {
 /* ---------- Reduced Motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .stage-lamp, body.connected::after { animation: none !important; }
+  .stage-lamp, .lamp-glow, body.connected::after { animation: none !important; }
+  .raised .receiver, .raised .wire, .figure-key.is-pressed .cap,
+  .ledger-link:is(:hover, :focus-visible) .entry-figure { transform: none; }
+  .exploded .callouts { transition-delay: 0s; }
   body.connected::after, .dial-curtain, .light-pool, .desk-shadow { display: none; }
   .phone-stage .stage-lifted, .phone-stage .receiver-travel, .phone-stage .cord::after { display: none; }
   .off-hook #handset { transform: rotate(-6deg); }
@@ -1403,17 +1502,22 @@ body.connected::after {
     padding-block: 1.7rem 3rem;
   }
   .phone-scene { position: static; width: min(100%, 24rem); margin-inline: auto; }
-  .phone-head { min-height: 1.7rem; margin-bottom: 0.75rem; }
   .ledger-head { gap: 0.65rem; margin-bottom: 0.7rem; }
   .ledger-head h1 { font-size: 1.78rem; }
   .filter-tabs:not([hidden]) { gap: 0.25rem; }
   .filter-tab { font-size: 0.82rem; padding: 0 0.25rem; }
-  .ledger-link { padding-block: 1.5rem; padding-right: 0.6rem; }
+  .ledger-link { grid-template-columns: 25% minmax(0,1fr); gap: .75rem; padding-block: 1.25rem; padding-right: 0.6rem; }
   .ledger-title { font-size: 1.45rem; margin-top: 0.52rem; }
   .ledger-summary { font-size: 0.97rem; margin-top: 0.36rem; }
   .ledger-meta { font-size: 0.8rem; gap: 0.25rem 0.48rem; }
   .ledger-meta time + span::before { margin-right: 0.48rem; }
   .dial-post:not([hidden]) { min-width: 49px; }
+}
+@media (max-width: 520px) {
+  .ledger-tag { display: none; }
+  .page-home main { gap: 1.35rem; padding-top: 1.15rem; }
+  .plate-heading, .plate-footer { padding-inline: .9rem; min-height: 44px; }
+  .plate-footer { padding-bottom: .35rem; }
 }
 @media (max-width: 760px) {
   .post-nav {

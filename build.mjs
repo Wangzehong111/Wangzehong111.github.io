@@ -2,6 +2,7 @@
 // 零依赖静态博客生成器：posts/*.md -> docs/
 // 用法: node build.mjs
 import fs from 'node:fs';
+import { articleFigures, telephoneFigure } from './illustrations.mjs';
 import { articleRow, escapeHtml } from './assets/ledger.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -544,6 +545,7 @@ function build() {
   const extraHead = `<style>
   :root { --phone-edge-light: ${edgeLight}; --phone-edge-dark: ${edgeDark}; }
 </style>
+<noscript><style>.page-home main { grid-template-columns: 1fr } .phone-scene { display: none }</style></noscript>
 `;
 
   const filterTabsHtml =
@@ -569,8 +571,9 @@ function build() {
   }));
 
   const indexBody = `<section class="desk-ledger" aria-labelledby="article-heading">
+  ${articleFigures()}
   <div class="ledger-head">
-    <h1 id="article-heading">最新文章</h1>
+    <h1 id="article-heading">文章索引</h1>
     ${filterTabsHtml}
   </div>
   <ul class="ledger-list" id="ledger-list">
@@ -584,94 +587,104 @@ function build() {
 </section>
 
 <aside class="phone-scene" aria-labelledby="phone-heading">
-  <div class="phone-head">
-    <h2 id="phone-heading" title="键盘 1–9 拨号，0 关于，* 重拨，# 订阅，Esc 挂机">分机直拨</h2>
-    <div class="line-info">
-      <div id="line-status" role="status" aria-atomic="true"></div>
-      <span class="message-count"><span class="lamp-dot" aria-hidden="true"></span><span></span></span>
-    </div>
-    <button type="button" id="enlarge-phone" aria-label="放大电话" title="放大电话" aria-haspopup="dialog" hidden>
-      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/>
-      </svg>
-    </button>
-  </div>
-  <div class="phone-frame">
-    <div class="phone-stage" id="phone-stage" style="--stage-scale:0.75">
-      <picture class="stage-bg stage-bg-desktop theme-light-only" aria-hidden="true">
-        <img src="/phone/phone-desktop-light.webp" alt="" width="${dv.res_w}" height="${dv.res_h}" decoding="async" fetchpriority="high">
-      </picture>
-      <picture class="stage-bg stage-bg-desktop theme-dark-only" aria-hidden="true">
-        <img src="/phone/phone-desktop-dark.webp" alt="" width="${dv.res_w}" height="${dv.res_h}" decoding="async" fetchpriority="high">
-      </picture>
-      <picture class="stage-bg stage-bg-mobile theme-light-only" aria-hidden="true">
-        <img src="/phone/phone-mobile-light.webp" alt="" width="${mv.res_w}" height="${mv.res_h}" decoding="async" fetchpriority="high">
-      </picture>
-      <picture class="stage-bg stage-bg-mobile theme-dark-only" aria-hidden="true">
-        <img src="/phone/phone-mobile-dark.webp" alt="" width="${mv.res_w}" height="${mv.res_h}" decoding="async" fetchpriority="high">
-      </picture>
+  <figure class="plate">
+    <figcaption class="plate-heading">
+      <span>Fig. 01</span>
+      <h2 id="phone-heading">分机直拨</h2>
+      <button type="button" id="enlarge-phone" aria-label="放大电话实景" title="放大电话实景" aria-haspopup="dialog" hidden>
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/>
+        </svg>
+      </button>
+    </figcaption>
+    <div class="phone-frame">
+      ${telephoneFigure(KEY_DIGITS)}
+      <div class="phone-stage" id="phone-stage" style="--stage-scale:0.75">
+        <picture class="stage-bg stage-bg-desktop theme-light-only" aria-hidden="true">
+          <img src="/phone/phone-desktop-light.webp" alt="" width="${dv.res_w}" height="${dv.res_h}" decoding="async" fetchpriority="low">
+        </picture>
+        <picture class="stage-bg stage-bg-desktop theme-dark-only" aria-hidden="true">
+          <img src="/phone/phone-desktop-dark.webp" alt="" width="${dv.res_w}" height="${dv.res_h}" decoding="async" fetchpriority="low">
+        </picture>
+        <picture class="stage-bg stage-bg-mobile theme-light-only" aria-hidden="true">
+          <img src="/phone/phone-mobile-light.webp" alt="" width="${mv.res_w}" height="${mv.res_h}" decoding="async" fetchpriority="low">
+        </picture>
+        <picture class="stage-bg stage-bg-mobile theme-dark-only" aria-hidden="true">
+          <img src="/phone/phone-mobile-dark.webp" alt="" width="${mv.res_w}" height="${mv.res_h}" decoding="async" fetchpriority="low">
+        </picture>
 
-      <img class="stage-lifted stage-view-desktop theme-light-only" src="/phone/phone-desktop-lifted-light.webp" alt="" width="${dv.res_w}" height="${dv.res_h}" aria-hidden="true">
-      <img class="stage-lifted stage-view-desktop theme-dark-only" src="/phone/phone-desktop-lifted-dark.webp" alt="" width="${dv.res_w}" height="${dv.res_h}" aria-hidden="true">
-      <img class="stage-lifted stage-view-mobile theme-light-only" src="/phone/phone-mobile-lifted-light.webp" alt="" width="${mv.res_w}" height="${mv.res_h}" aria-hidden="true">
-      <img class="stage-lifted stage-view-mobile theme-dark-only" src="/phone/phone-mobile-lifted-dark.webp" alt="" width="${mv.res_w}" height="${mv.res_h}" aria-hidden="true">
+        <img class="stage-lifted stage-view-desktop theme-light-only" src="/phone/phone-desktop-lifted-light.webp" alt="" width="${dv.res_w}" height="${dv.res_h}" aria-hidden="true">
+        <img class="stage-lifted stage-view-desktop theme-dark-only" src="/phone/phone-desktop-lifted-dark.webp" alt="" width="${dv.res_w}" height="${dv.res_h}" aria-hidden="true">
+        <img class="stage-lifted stage-view-mobile theme-light-only" src="/phone/phone-mobile-lifted-light.webp" alt="" width="${mv.res_w}" height="${mv.res_h}" aria-hidden="true">
+        <img class="stage-lifted stage-view-mobile theme-dark-only" src="/phone/phone-mobile-lifted-dark.webp" alt="" width="${mv.res_w}" height="${mv.res_h}" aria-hidden="true">
 
-      <img class="stage-lamp stage-view-desktop theme-light-only" src="/phone/lamp-desktop-light.webp" alt="" aria-hidden="true"
-        style="left:${dv.lamp_pct.left}%;top:${dv.lamp_pct.top}%;width:${dv.lamp_pct.width}%;height:${dv.lamp_pct.height}%">
-      <img class="stage-lamp stage-view-desktop theme-dark-only" src="/phone/lamp-desktop-dark.webp" alt="" aria-hidden="true"
-        style="left:${dv.lamp_pct.left}%;top:${dv.lamp_pct.top}%;width:${dv.lamp_pct.width}%;height:${dv.lamp_pct.height}%">
-      <img class="stage-lamp stage-view-mobile theme-light-only" src="/phone/lamp-mobile-light.webp" alt="" aria-hidden="true"
-        style="left:${mv.lamp_pct.left}%;top:${mv.lamp_pct.top}%;width:${mv.lamp_pct.width}%;height:${mv.lamp_pct.height}%">
-      <img class="stage-lamp stage-view-mobile theme-dark-only" src="/phone/lamp-mobile-dark.webp" alt="" aria-hidden="true"
-        style="left:${mv.lamp_pct.left}%;top:${mv.lamp_pct.top}%;width:${mv.lamp_pct.width}%;height:${mv.lamp_pct.height}%">
+        <img class="stage-lamp stage-view-desktop theme-light-only" src="/phone/lamp-desktop-light.webp" alt="" aria-hidden="true"
+          style="left:${dv.lamp_pct.left}%;top:${dv.lamp_pct.top}%;width:${dv.lamp_pct.width}%;height:${dv.lamp_pct.height}%">
+        <img class="stage-lamp stage-view-desktop theme-dark-only" src="/phone/lamp-desktop-dark.webp" alt="" aria-hidden="true"
+          style="left:${dv.lamp_pct.left}%;top:${dv.lamp_pct.top}%;width:${dv.lamp_pct.width}%;height:${dv.lamp_pct.height}%">
+        <img class="stage-lamp stage-view-mobile theme-light-only" src="/phone/lamp-mobile-light.webp" alt="" aria-hidden="true"
+          style="left:${mv.lamp_pct.left}%;top:${mv.lamp_pct.top}%;width:${mv.lamp_pct.width}%;height:${mv.lamp_pct.height}%">
+        <img class="stage-lamp stage-view-mobile theme-dark-only" src="/phone/lamp-mobile-dark.webp" alt="" aria-hidden="true"
+          style="left:${mv.lamp_pct.left}%;top:${mv.lamp_pct.top}%;width:${mv.lamp_pct.width}%;height:${mv.lamp_pct.height}%">
 
-      <div class="receiver-travel" aria-hidden="true"></div>
-      <div class="cord" aria-hidden="true"></div>
-      <div class="light-pool" aria-hidden="true"></div>
-      <div class="desk-shadow" aria-hidden="true"></div>
-      <button type="button" id="handset" aria-label="提起听筒" title="提起听筒"></button>
-      <button type="button" id="message-lamp" aria-label="查看未读文章数"></button>
-      <div class="number-window" aria-hidden="true"><span>EXT</span><b>––</b></div>
+        <div class="receiver-travel" aria-hidden="true"></div>
+        <div class="cord" aria-hidden="true"></div>
+        <div class="light-pool" aria-hidden="true"></div>
+        <div class="desk-shadow" aria-hidden="true"></div>
+        <button type="button" id="handset" aria-label="提起听筒" title="提起听筒"></button>
+        <button type="button" id="message-lamp" aria-label="查看未读文章数"></button>
+        <div class="number-window" aria-hidden="true"><span>EXT</span><b>––</b></div>
 
-      <div class="faceplate-card" aria-label="印刷分机索引卡"
-        style="width:${cardW}px;height:${cardH}px;transform:scale(var(--stage-scale)) ${cardMatrix}">
-        <div class="card-wing card-wing-left">
-          <div class="card-wing-head">
-            <span class="lamp-note"><span class="lamp-dot" aria-hidden="true"></span><span>红灯示新 · 按键直拨</span></span>
+        <div class="faceplate-card" aria-label="印刷分机索引卡"
+          style="width:${cardW}px;height:${cardH}px;transform:scale(var(--stage-scale)) ${cardMatrix}">
+          <div class="card-wing card-wing-left">
+            <div class="card-wing-head">
+              <span class="lamp-note"><span class="lamp-dot" aria-hidden="true"></span><span>红灯示新 · 按键直拨</span></span>
+            </div>
+            <div class="card-entry-list" id="card-left-list">
+              ${pagePosts
+                .slice(0, 5)
+                .map((p, i) => {
+                  const ext = fmtExt(i + 1);
+                  return `<a class="card-entry" href="/posts/${escapeHtml(p.slug)}/" data-pair-slot="${i}" data-ext="${ext}" data-title="${escapeHtml(p.title)}">
+                <span class="entry-num">${ext}</span>
+                <span class="entry-body"><span class="entry-title">${escapeHtml(p.title)}</span><span class="entry-hint">按 ${i + 1} 拨号</span></span>
+              </a>`;
+                })
+                .join('\n          ')}
+            </div>
           </div>
-          <div class="card-entry-list" id="card-left-list">
-            ${pagePosts
-              .slice(0, 5)
-              .map((p, i) => {
-                const ext = fmtExt(i + 1);
-                return `<a class="card-entry" href="/posts/${escapeHtml(p.slug)}/" data-pair-slot="${i}" data-ext="${ext}" data-title="${escapeHtml(p.title)}">
-              <span class="entry-num">${ext}</span>
-              <span class="entry-body"><span class="entry-title">${escapeHtml(p.title)}</span><span class="entry-hint">按 ${i + 1} 拨号</span></span>
-            </a>`;
-              })
-              .join('\n          ')}
+          <div class="card-center-gap">
+            <div class="card-nameplate" id="card-nameplate-text">HAMMER · SUITE</div>
+          </div>
+          <div class="card-wing card-wing-right" id="card-right-wing">
+            <div class="card-brand">
+              <div class="card-brand-title">${escapeHtml(SITE.title)}</div>
+              <div class="card-brand-desc">${escapeHtml(SITE.description)}</div>
+            </div>
+            <div class="card-service-list">
+              <a class="card-service" href="/about/" data-pair-key="10" data-ext="00" data-title="关于"><span class="svc-key">0</span><span class="svc-label">前台 · 关于</span></a>
+              <button class="card-service" type="button" data-action="redial" data-pair-key="9"><span class="svc-key">*</span><span class="svc-label">重拨 · 最近阅读</span></button>
+              <a class="card-service" href="/feed.xml" data-pair-key="11"><span class="svc-key">#</span><span class="svc-label">RSS 订阅</span></a>
+            </div>
           </div>
         </div>
-        <div class="card-center-gap">
-          <div class="card-nameplate" id="card-nameplate-text">HAMMER · SUITE</div>
-        </div>
-        <div class="card-wing card-wing-right" id="card-right-wing">
-          <div class="card-brand">
-            <div class="card-brand-title">${escapeHtml(SITE.title)}</div>
-            <div class="card-brand-desc">${escapeHtml(SITE.description)}</div>
-          </div>
-          <div class="card-service-list">
-            <a class="card-service" href="/about/" data-pair-key="10" data-ext="00" data-title="关于"><span class="svc-key">0</span><span class="svc-label">前台 · 关于</span></a>
-            <button class="card-service" type="button" data-action="redial" data-pair-key="9"><span class="svc-key">*</span><span class="svc-label">重拨 · 最近阅读</span></button>
-            <a class="card-service" href="/feed.xml" data-pair-key="11"><span class="svc-key">#</span><span class="svc-label">RSS 订阅</span></a>
-          </div>
-        </div>
+
+        ${buildKeypadLayerHtml('desktop', dv, pagePosts)}
+        ${buildKeypadLayerHtml('mobile', mv, pagePosts)}
       </div>
-
-      ${buildKeypadLayerHtml('desktop', dv, pagePosts)}
-      ${buildKeypadLayerHtml('mobile', mv, pagePosts)}
     </div>
-  </div>
+    <div class="plate-footer">
+      <div class="plate-actions">
+        <button type="button" id="take-apart" aria-pressed="false">拆解</button>
+        <button type="button" id="show-photo" aria-pressed="false">实景</button>
+      </div>
+      <div class="line-info">
+        <div id="line-status" role="status" aria-atomic="true"></div>
+        <span class="message-count"><span class="lamp-dot" aria-hidden="true"></span><span></span></span>
+      </div>
+    </div>
+  </figure>
   <div class="phone-services">
     <a class="phone-service" data-pair-key="10" href="/about/" data-ext="00" data-title="关于"><span class="svc-key">0</span><span>关于</span></a>
     <button class="phone-service" data-pair-key="9" type="button" data-action="redial"><span class="svc-key">*</span><span>重拨</span></button>
