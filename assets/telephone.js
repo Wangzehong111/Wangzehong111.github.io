@@ -7,6 +7,33 @@ const stage = document.querySelector('#phone-stage');
 const plainClick = e => !e.button && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
 const fmt = n => String(n).padStart(2, '0');
 
+// Cache the numbers once, then move the SVG surfaces, wire and controls on
+// the same eased timeline as the zoom. Restore exact endpoints after a turn.
+function phoneProjection(figure) {
+  const number = /-?\d*\.?\d+(?:e[+-]?\d+)?/gi;
+  const tracks = [];
+  for (const node of figure.querySelectorAll('*')) {
+    for (const attr of node.attributes) {
+      if (!attr.name.startsWith('data-front-')) continue;
+      const key = attr.name.slice('data-front-'.length);
+      const start = node.getAttribute(key);
+      const end = attr.value;
+      const a = start.match(number).map(Number);
+      const b = end.match(number).map(Number);
+      const parts = start.split(number);
+      tracks.push(t => {
+        if (t === 0 || t === 1) return node.setAttribute(key, t ? end : start);
+        let value = parts[0];
+        for (let i = 0; i < a.length; i++) {
+          value += Math.round((a[i] + t * (b[i] - a[i])) * 100) / 100 + parts[i + 1];
+        }
+        node.setAttribute(key, value);
+      });
+    }
+  }
+  return t => { for (const update of tracks) update(t); };
+}
+
 // Read flags are per slug, independent of sorting, filtering and concurrent tabs.
 function get(key) {
   try { return localStorage.getItem('phone.' + key); } catch { return null; }
@@ -510,7 +537,42 @@ function setupPhone() {
   const surface = dialog.querySelector('.zoom-surface');
   const lineInfo = status.parentElement;
   const canEnlarge = matchMedia('(min-height: 460px)');
-  let zoom, opener;
+  let zoom, opener, project, turnFrame;
+  function turnPhone(progress) {
+    if (opener === card) return;
+    if (surface.contains(figure)) {
+      project ??= phoneProjection(figure);
+      project(progress);
+    } else {
+      // The mobile photograph's key rows slope up to the right by 6.4°.
+      stage.style.transform = progress ? `rotate(${6.4 * progress}deg)` : '';
+    }
+  }
+  function animateZoom(closing) {
+    if (reduced.matches || !surface.animate) {
+      if (closing) finishZoom();
+      else turnPhone(1);
+      return;
+    }
+    if (closing && zoom?.playState === 'running') {
+      zoom.reverse();
+    } else {
+      zoom?.cancel();
+      zoom = surface.animate([zoomOrigin(), {}], {
+        duration: closing ? 320 : 460,
+        direction: closing ? 'reverse' : 'normal',
+        easing: closing ? 'cubic-bezier(.78, 0, .62, 1)' : 'cubic-bezier(.28, .08, .16, 1)',
+        fill: 'both',
+      });
+    }
+    cancelAnimationFrame(turnFrame);
+    function turn() {
+      turnPhone(zoom.effect.getComputedTiming().progress);
+      if (zoom.playState === 'running') turnFrame = requestAnimationFrame(turn);
+    }
+    turn();
+    zoom.onfinish = closing ? finishZoom : () => turnPhone(1);
+  }
   function zoomOrigin() {
     if (opener === card) return { opacity: 0 };
     const from = phoneFrame.getBoundingClientRect();
@@ -520,6 +582,8 @@ function setupPhone() {
     return { transform: `translate(${x}px, ${y}px) scale(${from.width / to.width})` };
   }
   function finishZoom() {
+    cancelAnimationFrame(turnFrame);
+    turnPhone(0);
     zoom?.cancel();
     zoom = null;
     dialog.classList.remove('expanded', 'card-view');
@@ -533,14 +597,7 @@ function setupPhone() {
   function collapse() {
     if (!dialog.open || !dialog.classList.contains('expanded')) return;
     dialog.classList.remove('expanded');
-    if (reduced.matches || !surface.animate) return finishZoom();
-    if (zoom?.playState === 'running') {
-      zoom.reverse();
-    } else {
-      zoom = surface.animate([{}, zoomOrigin()],
-        { duration: 300, easing: 'cubic-bezier(.38, 0, .22, 1)', fill: 'forwards' });
-    }
-    zoom.onfinish = finishZoom;
+    animateZoom(true);
   }
   function syncZoom() {
     enlarge.hidden = !canEnlarge.matches || !dialog.showModal;
@@ -562,10 +619,7 @@ function setupPhone() {
     dialog.showModal();
     alignCard();
     opener.setAttribute('aria-expanded', 'true');
-    if (!reduced.matches && surface.animate) {
-      zoom = surface.animate([zoomOrigin(), {}],
-        { duration: 420, easing: 'cubic-bezier(.28, .08, .16, 1)', fill: 'backwards' });
-    }
+    animateZoom(false);
     dialog.classList.add('expanded');
   }
   enlarge.addEventListener('click', expand);

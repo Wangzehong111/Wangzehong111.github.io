@@ -575,6 +575,7 @@ main { flex: 1 0 auto; }
 }
 #phone-dialog[open] { display: grid; place-content: center; }
 .zoom-surface { width: min(98vw, 102dvh, 68rem); }
+.zoom-surface:has(.telephone-figure:not(.exploded)) { width: min(124vw, 124dvh, 82rem); }
 .show-photo .zoom-surface {
   container: compact / inline-size;
   width: min(98vw, 87dvh, 750px);
@@ -583,7 +584,16 @@ main { flex: 1 0 auto; }
   container: none;
   width: min(94vw, 146dvh, 90rem);
 }
-.zoom-surface .phone-stage { border-radius: 10px; }
+.zoom-surface:has(.phone-stage) {
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--desk-bg);
+}
+.show-photo #phone-dialog:not(.card-view) .phone-stage {
+  mask-image: linear-gradient(to right, transparent, black 2%, black 98%, transparent),
+    linear-gradient(to bottom, transparent, black 3%, black 97%, transparent);
+  mask-composite: intersect;
+}
 #show-card {
   background: none;
   color: var(--accent);
@@ -619,11 +629,6 @@ main { flex: 1 0 auto; }
 html:has(#phone-dialog[open]) { overflow: hidden; }
 @media (max-width: 899px), (max-height: 559px) {
   #show-card { display: none; }
-}
-@media (max-width: 520px) {
-  .phone-scene:not(.show-photo) .zoom-surface:has(.telephone-figure:not(.exploded)) {
-    width: min(115vw, 102dvh);
-  }
 }
 @media (max-height: 600px) {
   #close-phone { top: 0; right: 4px; }
