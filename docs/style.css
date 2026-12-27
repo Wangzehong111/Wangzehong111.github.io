@@ -249,9 +249,9 @@ main { flex: 1 0 auto; }
    HOTEL TELEPHONE STILL-LIFE STAGE
    ========================================================================== */
 
-/* Reading order stays the same when the phone moves below the articles. */
-.page-home {
-  --home-width: min(66rem, 100% - 6rem);
+/* Keep the masthead in place as the article opens and closes. */
+:is(.page-home, .page-post) {
+  --layout-width: min(66rem, 100% - 6rem);
   --nav-height: 72px;
   --secondary-size: 0.875rem;
   background: var(--paper);
@@ -266,22 +266,45 @@ main { flex: 1 0 auto; }
   overflow: hidden;
   white-space: nowrap;
 }
-.page-home .brand { font-size: 1.1rem; }
-.page-home #theme-toggle::before, .page-home #sound-toggle span { display: none; }
-.page-home #theme-toggle svg { transition: none; }
-.page-home #sound-toggle { width: 44px; }
-.page-home #sound-toggle:not(:hover) svg { color: var(--muted); }
-.page-home .site-header nav a:hover { color: var(--accent); background: none; }
+:is(.page-home, .page-post) .brand { font-size: 1.1rem; }
+:is(.page-home, .page-post) #theme-toggle::before, :is(.page-home, .page-post) #sound-toggle span { display: none; }
+:is(.page-home, .page-post) #theme-toggle svg { transition: none; }
+:is(.page-home, .page-post) #sound-toggle { width: 44px; }
+:is(.page-home, .page-post) #sound-toggle:not(:hover) svg { color: var(--muted); }
+:is(.page-home, .page-post) .site-header nav a:hover { color: var(--accent); background: none; }
 .page-home .footer-links a { min-height: 44px; }
-.page-home :focus-visible { scroll-margin-top: calc(var(--nav-height) + 1rem); }
-.page-home .site-header-inner { width: var(--home-width); }
+:is(.page-home, .page-post) :focus-visible { scroll-margin-top: calc(var(--nav-height) + 1rem); }
+:is(.page-home, .page-post) .site-header-inner { width: var(--layout-width); }
+
+/* The title travels between its two text boxes. The rest fades through the paper. */
+.ledger-title, .page-post .post-header h1 { width: fit-content; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) {
+  :is(.page-home, .page-post) .site-header { view-transition-name: masthead; }
+  ::view-transition-group(reading-title) {
+    animation-duration: 300ms;
+    animation-timing-function: cubic-bezier(.32, .16, .18, 1);
+    background-color: var(--paper);
+  }
+  ::view-transition-old(root), ::view-transition-old(reading-title):only-child {
+    animation: paper-out 95ms ease-out both;
+  }
+  ::view-transition-new(root), ::view-transition-new(reading-title):only-child {
+    animation: paper-in 205ms 95ms ease-out both;
+  }
+  ::view-transition-group(masthead) { z-index: 1; }
+  ::view-transition { pointer-events: none; }
+}
+@keyframes paper-out { to { opacity: 0; } }
+@keyframes paper-in { from { opacity: 0; } }
+
 .page-home .site-footer {
-  width: var(--home-width);
+  width: var(--layout-width);
   margin-inline: auto;
   padding-inline: 0;
 }
+/* Reading order stays the same when the phone moves below the articles. */
 .page-home main {
-  width: var(--home-width);
+  width: var(--layout-width);
   margin: 0 auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 23rem;
@@ -1420,12 +1443,12 @@ html:has(#phone-dialog[open]) { overflow: hidden; }
 }
 
 @media (max-width: 899px) {
-  .page-home {
-    --home-width: min(42rem, 100% - 2.5rem);
+  :is(.page-home, .page-post) {
+    --layout-width: min(42rem, 100% - 2.5rem);
     --nav-height: 60px;
     --secondary-size: 0.8125rem;
   }
-  .page-home .brand { font-size: 0.94rem; }
+  :is(.page-home, .page-post) .brand { font-size: 0.94rem; }
   .page-home main {
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
@@ -1443,8 +1466,8 @@ html:has(#phone-dialog[open]) { overflow: hidden; }
   .page-home .site-footer { padding-block: 0.75rem; }
 }
 @media (max-width: 359px) {
-  .page-home .brand { font-size: 0.85rem; }
-  .page-home { --home-width: calc(100% - 1.5rem); }
+  :is(.page-home, .page-post) .brand { font-size: 0.85rem; }
+  :is(.page-home, .page-post) { --layout-width: calc(100% - 1.5rem); }
   .plate-footer, .line-info { padding-inline: 0; }
   .plate-actions { gap: 0; }
   .pager-btn { padding-inline: 0.5rem; }

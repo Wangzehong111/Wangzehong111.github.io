@@ -279,7 +279,33 @@ function layout({ title, description, body, url, pageClass = '', extraHead = '',
 <link rel="canonical" href="${SITE.url}${url}">
 <link rel="alternate" type="application/rss+xml" title="${escapeHtml(SITE.title)}" href="/feed.xml">
 <link rel="stylesheet" href="/style.css">${hasPhone ? '\n<link rel="modulepreload" href="/line.js">\n<script type="module" src="/telephone.js"></script>' : ''}
-${extraHead}<script>
+${isHome || isPost ? `<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+<script>
+  // Register before the first paint, including history restores.
+  function pairReadingTitle(transition, otherURL) {
+    if (!transition) return;
+    // A second navigation can cancel capture before either snapshot is ready.
+    transition.ready.catch(() => {});
+    const path = otherURL && new URL(otherURL).pathname;
+    let title = document.querySelector('.page-post .post-header h1');
+    if (title && path && path !== '/') return transition.skipTransition();
+    if (!title && !document.querySelector('dialog[open]')) {
+      const link = Array.from(document.querySelectorAll('.ledger-link')).find(a => a.pathname === path);
+      title = link?.querySelector('.ledger-title');
+    }
+    if (!title) return;
+    const box = title.getBoundingClientRect();
+    const top = document.querySelector('.site-header').getBoundingClientRect().bottom;
+    const line = parseFloat(getComputedStyle(title).lineHeight);
+    if (box.top < top || box.bottom > innerHeight || box.height > line + 1) return;
+    title.style.viewTransitionName = 'reading-title';
+    const clear = () => title.style.removeProperty('view-transition-name');
+    transition.finished.then(clear, clear);
+  }
+  addEventListener('pageswap', e => pairReadingTitle(e.viewTransition, e.activation?.entry?.url));
+  addEventListener('pagereveal', e => pairReadingTitle(e.viewTransition, window.navigation?.activation?.from?.url));
+</script>
+` : ''}${extraHead}<script>
   (function () {
     var t = null;
     try { t = localStorage.getItem('theme'); } catch (e) {}
