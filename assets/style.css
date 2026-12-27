@@ -23,11 +23,11 @@
   --code-bg: #f3f5f7;
   --code-ink: #1d242a;
 
-  /* Printed on the white faceplate in both themes. */
-  --card-ink: #14181d;
-  --card-muted: #383e45;
-  --card-rule: rgb(30 39 49 / 25%);
-  --card-accent: #ac3600;
+  /* Keep the cream telephone and its printed index independent of the page palette. */
+  --card-ink: #151311;
+  --card-muted: #39342d;
+  --card-rule: rgba(21, 19, 17, 0.28);
+  --card-accent: #b83600;
 
   --serif: "Iowan Old Style", "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif;
   --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", sans-serif;
@@ -52,6 +52,9 @@
   --accent-hover: #ffab78;
   --accent-soft: #262c33;
   --accent-line: rgb(255 130 61 / 48%);
+  --card-ink: #141210;
+  --card-muted: #342f28;
+  --card-rule: rgba(20, 18, 16, 0.32);
   --code-bg: #1d2025;
   --code-ink: #f0f2f4;
 }
@@ -255,14 +258,14 @@ main { flex: 1 0 auto; }
 /* Extend the photographed desk into the margins of wider windows. */
 @media (min-width: 761px) {
   .phone-scene {
-    --desk-left: linear-gradient(#d0d2d6, #e4e6e8 25%, #edeff1 65%);
-    --desk-right: linear-gradient(#d5d7da, #d2d5d9 25%, #dcdfe1 70%);
+    --desk-left: linear-gradient(#d6d8db, #e9eaec 25%, #f4f5f7 70%);
+    --desk-right: linear-gradient(#dcdee1, #d6d8db 25%, #e4e6e9 70%);
     background: var(--desk-left) left / 50% 100% no-repeat,
                 var(--desk-right) right / 50% 100% no-repeat, var(--desk-bg);
   }
   [data-theme="dark"] .phone-scene {
-    --desk-left: linear-gradient(#101115, #17191d 25%, #3c3f45 90%);
-    --desk-right: linear-gradient(#1a1c20, #212528 55%, #1d2125);
+    --desk-left: linear-gradient(#0e0f11, #14161a 25%, #3a3f47 90%);
+    --desk-right: linear-gradient(#181b1f, #202429 55%, #1e2125);
   }
 }
 
@@ -363,7 +366,7 @@ main { flex: 1 0 auto; }
   position: absolute;
   left: calc(50% + 2.2cqw);
   top: 40%;
-  color: #30363d;
+  color: #572c21;
   white-space: nowrap;
   font: 700 0.69cqw/1 var(--mono);
   letter-spacing: .095em;
@@ -379,7 +382,7 @@ main { flex: 1 0 auto; }
   transform: translate(-50%, -50%);
   width: 3.1cqw;
   height: 3.5cqw;
-  background: radial-gradient(ellipse, #390110bd 24%, #34040a85 53%, transparent 72%);
+  background: radial-gradient(ellipse, #360704bb 24%, #3d0c0a90 53%, transparent 72%);
   transition: opacity 220ms;
 }
 :is(.has-messages, .is-dialing) #message-lamp::before { opacity: 0; }
@@ -394,8 +397,8 @@ main { flex: 1 0 auto; }
 }
 .phone-stage.is-dialing #message-lamp::before {
   opacity: 1;
-  background: radial-gradient(ellipse, #ff3530 2%, #ff1021ab 38%, #ff0e1f2e 66%, transparent 73%);
-  box-shadow: 0 2px 30px #ff132748;
+  background: radial-gradient(ellipse, #ff5a12 2%, #ff1908a1 38%, #ff1e092e 66%, transparent 73%);
+  box-shadow: 0 2px 30px #ff2f085c;
   border-radius: 50%;
 }
 .stage-lamp {
@@ -403,7 +406,8 @@ main { flex: 1 0 auto; }
   position: absolute;
   pointer-events: none;
   mix-blend-mode: screen;
-  filter: grayscale(1) brightness(.23);
+  /* Color only the small lamp emission pass, never the desk or receiver. */
+  filter: grayscale(1) sepia(1) saturate(9) hue-rotate(-38deg);
   opacity: 0;
 }
 .has-messages .stage-lamp {
@@ -550,7 +554,7 @@ main { flex: 1 0 auto; }
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #d22328;
+  background: #a81210;
   flex-shrink: 0;
 }
 
@@ -575,7 +579,7 @@ main { flex: 1 0 auto; }
 .card-entry:hover,
 .card-entry:focus-visible,
 .card-entry.is-paired {
-  background: #ff590f15;
+  background: rgba(184, 54, 0, 0.12);
 }
 
 .entry-num {
@@ -670,7 +674,7 @@ main { flex: 1 0 auto; }
 
 .card-brand-desc {
   margin-top: 4px;
-  font-size: 13.5px;
+  font-size: 12.5px;
   font-weight: 500;
   line-height: 1.35;
   color: var(--card-muted);
@@ -701,7 +705,7 @@ main { flex: 1 0 auto; }
 
 .card-service:hover,
 .card-service:focus-visible {
-  background: #ff590f15;
+  background: rgba(184, 54, 0, 0.11);
   color: var(--card-accent);
 }
 
@@ -712,8 +716,8 @@ main { flex: 1 0 auto; }
   width: 22px;
   height: 22px;
   border-radius: 3px;
-  background: #21252b;
-  color: #fff;
+  background: #1d1b18;
+  color: #f3eee3;
   font-family: var(--mono);
   font-size: 13px;
   font-weight: 700;
@@ -814,7 +818,7 @@ main { flex: 1 0 auto; }
   align-items: center;
   justify-content: center;
   line-height: 1;
-  color: #fff;
+  color: rgba(247, 243, 234, 0.94);
   text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
   transition: transform 155ms cubic-bezier(.2, 1.5, .5, 1), color 120ms ease;
   pointer-events: none;
@@ -843,7 +847,7 @@ main { flex: 1 0 auto; }
   font-size: clamp(7px, 0.68cqw, 10px);
   font-weight: 600;
   letter-spacing: 0.06em;
-  opacity: 0.88;
+  opacity: 0.72;
 }
 
 .keypad-mobile .legend-sub {
@@ -851,11 +855,11 @@ main { flex: 1 0 auto; }
 }
 
 .legend-vacant {
-  color: rgb(248 250 253 / 82%);
+  color: rgba(235, 229, 217, 0.62);
 }
 
 .legend-service {
-  color: #f6f8fa;
+  color: rgba(245, 239, 227, 0.90);
 }
 
 .legend-dot {
@@ -1381,8 +1385,8 @@ body.connected::after {
 :is(.card-entry, .card-service).is-pressed::after { transform: scaleX(1); }
 :is(.card-entry, .card-service).is-pressed {
   transform: translateY(1.4px) scale(.988);
-  box-shadow: inset 1px 3px 6px #1523382b;
-  background: #ff590f19;
+  box-shadow: inset 1px 3px 6px #40200933;
+  background: #b849001c;
 }
 :is(.mob-entry, .mob-svc, .ledger-link).is-pressed {
   box-shadow: inset 0 -2px var(--accent), inset 0 2px 4px #16253921;
@@ -1449,14 +1453,14 @@ body.connected::after {
     transform: rotate(-6deg);
     font: 700 2.1cqw/1.3 var(--mono);
     letter-spacing: 0.08em;
-    color: #333a42;
+    color: #40352b;
   }
   .number-window b {
     width: 100%;
     padding: 0.45cqw 0;
-    background: #272d34;
-    color: #f7fbff;
-    box-shadow: inset 1px 2px 3px #080d14a8, 0 1px 1px #fff8;
+    background: #3d362f;
+    color: #f8ddad;
+    box-shadow: inset 1px 2px 3px #160c03b0, 0 1px 1px #fff8;
     border-radius: 1px;
     font-size: 3.35cqw;
     text-align: center;
