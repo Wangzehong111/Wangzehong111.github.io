@@ -2,7 +2,7 @@
 // 零依赖静态博客生成器：posts/*.md -> docs/
 // 用法: node build.mjs
 import fs from 'node:fs';
-import { articleFigures, telephoneFigure } from './illustrations.mjs';
+import { telephoneFigure } from './illustrations.mjs';
 import { articleRow, escapeHtml } from './assets/ledger.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -326,11 +326,7 @@ ${body}
     </div>
   </footer>
 </div>
-${
-  isHome
-    ? `<div class="dial-curtain" id="dial-curtain" aria-hidden="true"></div>`
-    : ''
-}
+
 <script>
   (function () {
     // 1. Match the browser chrome to the selected theme.
@@ -548,18 +544,17 @@ function build() {
 <noscript><style>.page-home main { grid-template-columns: 1fr } .phone-scene { display: none }</style></noscript>
 `;
 
-  const filterTabsHtml =
-    allTags.length >= 2
-      ? `<div class="filter-tabs" hidden role="group" aria-label="按标签筛选文章">
-        <button class="filter-tab" type="button" data-tag="" aria-pressed="true">全部</button>
-        ${allTags
-          .map(
-            (t) =>
-              `<button class="filter-tab" type="button" data-tag="${escapeHtml(t)}" aria-pressed="false">${escapeHtml(t)}</button>`
-          )
-          .join('\n        ')}
-      </div>`
-      : '';
+  const tagFilter = allTags.length >= 2
+    ? `<label class="tag-filter" hidden>
+        <select id="tag-filter" aria-label="按标签筛选文章" aria-controls="ledger-list">
+          <option value="">全部标签</option>
+          ${allTags.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('\n          ')}
+        </select>
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m4 6 4 4 4-4"/>
+        </svg>
+      </label>`
+    : '';
 
   const postsMetaForClient = posts.map((p) => ({
     slug: p.slug,
@@ -571,32 +566,24 @@ function build() {
   }));
 
   const indexBody = `<section class="desk-ledger" aria-labelledby="article-heading">
-  ${articleFigures()}
   <div class="ledger-head">
     <h1 id="article-heading">文章索引</h1>
-    ${filterTabsHtml}
+    ${tagFilter}
   </div>
-  <ul class="ledger-list" id="ledger-list">
-    ${posts.map(articleRow).join('\n    ')}
+  <p class="visually-hidden" id="list-status" role="status"></p>
+  <ul class="ledger-list" id="ledger-list" role="list">
+    ${posts.map(articleRow).join('\n    ') || '<li class="ledger-empty">暂无文章</li>'}
   </ul>
   <div class="group-pager ledger-pager" hidden>
-    <button class="pager-btn" type="button" data-page-dir="-1" aria-keyshortcuts="[">上一组</button>
+    <button class="pager-btn" type="button" data-page-dir="-1" data-shortcut="[">上一组</button>
     <span class="pager-info">第 1 / ${totalPages} 组</span>
-    <button class="pager-btn" type="button" data-page-dir="1" aria-keyshortcuts="]">下一组</button>
+    <button class="pager-btn" type="button" data-page-dir="1" data-shortcut="]">下一组</button>
   </div>
 </section>
 
 <aside class="phone-scene" aria-labelledby="phone-heading">
   <figure class="plate">
-    <figcaption class="plate-heading">
-      <span>Fig. 01</span>
-      <h2 id="phone-heading">分机直拨</h2>
-      <button type="button" id="enlarge-phone" aria-label="放大电话实景" title="放大电话实景" aria-haspopup="dialog" hidden>
-        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/>
-        </svg>
-      </button>
-    </figcaption>
+    <figcaption class="visually-hidden" id="phone-heading">分机直拨</figcaption>
     <div class="phone-frame">
       ${telephoneFigure(KEY_DIGITS)}
       <div class="phone-stage" id="phone-stage" style="--stage-scale:0.75">
@@ -675,20 +662,30 @@ function build() {
       </div>
     </div>
     <div class="plate-footer">
-      <div class="plate-actions">
-        <button type="button" id="take-apart" aria-pressed="false">拆解</button>
-        <button type="button" id="show-photo" aria-pressed="false">实景</button>
-      </div>
       <div class="line-info">
         <div id="line-status" role="status" aria-atomic="true"></div>
         <span class="message-count"><span class="lamp-dot" aria-hidden="true"></span><span></span></span>
       </div>
+      <div class="plate-actions">
+        <button type="button" id="take-apart" aria-pressed="false">拆解</button>
+        <button type="button" id="show-photo" aria-pressed="false">实景</button>
+        <button type="button" id="show-keys" aria-expanded="false" aria-controls="phone-keys">按键说明</button>
+        <button type="button" id="enlarge-phone" aria-label="放大电话实景" title="放大电话实景" aria-haspopup="dialog" hidden>
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/>
+          </svg>
+        </button>
+      </div>
     </div>
   </figure>
-  <div class="phone-services">
-    <a class="phone-service" data-pair-key="10" href="/about/" data-ext="00" data-title="关于"><span class="svc-key">0</span><span>关于</span></a>
-    <button class="phone-service" data-pair-key="9" type="button" data-action="redial"><span class="svc-key">*</span><span>重拨</span></button>
-    <a class="phone-service" data-pair-key="11" href="/feed.xml"><span class="svc-key">#</span><span>RSS</span></a>
+  <div id="phone-keys" hidden>
+    <p>按文章旁的数字拨号。再按听筒或 Esc 挂断。</p>
+    <div class="phone-services">
+      <a class="phone-service" data-pair-key="10" href="/about/" data-ext="00" data-title="关于"><span class="svc-key">0</span><span>关于</span></a>
+      <button class="phone-service" data-pair-key="9" type="button" data-action="redial"><span class="svc-key">*</span><span>重拨</span></button>
+      <a class="phone-service" data-pair-key="11" href="/feed.xml"><span class="svc-key">#</span><span>RSS</span></a>
+    </div>
+    <label><input type="checkbox" id="enable-shortcuts" checked>启用键盘快捷键</label>
   </div>
   <dialog id="phone-dialog" aria-label="放大电话">
     <button type="button" id="close-phone" aria-label="收起电话" autofocus>

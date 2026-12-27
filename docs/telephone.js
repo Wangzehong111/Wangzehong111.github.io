@@ -65,7 +65,6 @@ function setupReading() {
     document.querySelector('.back-link span').textContent = '返回文章列表';
     return;
   }
-  document.body.classList.add('connected');
   if (slug && transfer.sound) announce(transfer.ext, document.querySelector('h1').textContent);
   document.addEventListener('click', e => {
     const link = e.target.closest('a[href="/"]');
@@ -94,6 +93,11 @@ function setupPhone() {
   const wire = figure.querySelector('.wire');
   const explode = document.querySelector('#take-apart');
   const photo = document.querySelector('#show-photo');
+  const filter = document.querySelector('#tag-filter');
+  const keysButton = document.querySelector('#show-keys');
+  const keysPanel = document.querySelector('#phone-keys');
+  const shortcuts = document.querySelector('#enable-shortcuts');
+  const listStatus = document.querySelector('#list-status');
   const plate = document.querySelector('#card-nameplate-text');
   const number = document.querySelector('.number-window b');
   const status = document.querySelector('#line-status');
@@ -106,6 +110,22 @@ function setupPhone() {
   let page = 0, tag = '', state = 'idle';
   let idleLabel = plate.textContent;
   let callTimer, releaseTimer, noticeTimer;
+
+  shortcuts.checked = get('shortcuts') !== 'off';
+  keysButton.addEventListener('click', () => {
+    keysPanel.hidden = !keysPanel.hidden;
+    keysButton.setAttribute('aria-expanded', String(!keysPanel.hidden));
+  });
+  shortcuts.addEventListener('change', () => {
+    save('shortcuts', shortcuts.checked ? 'on' : 'off');
+    syncShortcuts();
+  });
+  function syncShortcuts() {
+    document.querySelectorAll('[data-shortcut]').forEach(el => {
+      if (shortcuts.checked) el.setAttribute('aria-keyshortcuts', el.dataset.shortcut);
+      else el.removeAttribute('aria-keyshortcuts');
+    });
+  }
 
   // The card's perspective matrix uses the original Blender render coordinates.
   const alignCard = () => stage.style.setProperty('--stage-scale', stage.clientWidth / renderWidth);
@@ -166,15 +186,16 @@ function setupPhone() {
     const list = document.querySelector('#ledger-list');
     list.innerHTML = group.map(articleRow).join('') || '<li class="ledger-empty">暂无文章</li>';
     list.querySelectorAll('.dial-post').forEach(button => { button.hidden = false; });
-    document.querySelector('#article-heading').textContent = tag || '文章索引';
+    if (filter) filter.value = tag;
     document.querySelectorAll('.group-pager').forEach(pager => {
       pager.hidden = pages <= 1;
       pager.querySelector('.pager-info').textContent = '第 ' + (page + 1) + ' / ' + pages + ' 组';
       pager.querySelector('[data-page-dir="-1"]').disabled = page === 0;
       pager.querySelector('[data-page-dir="1"]').disabled = page === pages - 1;
     });
-    document.querySelectorAll('.filter-tab').forEach(btn => btn.setAttribute('aria-pressed', btn.dataset.tag === tag));
+    syncShortcuts();
     syncMessages();
+    return filtered.length;
   }
 
   function syncMessages() {
@@ -260,7 +281,6 @@ function setupPhone() {
     state = 'idle';
     stage.classList.remove('is-dialing');
     figure.classList.remove('is-dialing');
-    document.querySelector('.dial-curtain').classList.remove('is-open');
     setLifted(false);
     press(null);
     document.querySelectorAll('.is-paired').forEach(el => el.classList.remove('is-paired'));
@@ -303,7 +323,7 @@ function setupPhone() {
       state = 'busy';
       const reason = redial ? '暂无重拨记录' : '空号';
       display(ext + ' · ' + reason, ext);
-      notice(redial ? reason : '分机 ' + ext + ' 为空号');
+      notice(redial ? '请先阅读一篇文章' : group.length ? '空号，请按 1' : '暂无文章');
       play('busy');
       callTimer = setTimeout(() => hangUp(), 1450);
       return;
@@ -315,10 +335,9 @@ function setupPhone() {
     if (!rss && !reduced.matches) {
       stage.classList.add('is-dialing');
       figure.classList.add('is-dialing');
-      document.querySelector('.dial-curtain').classList.add('is-open');
     }
     const toneTime = sound.getAttribute('aria-pressed') === 'true' ? 145 : 0;
-    const delay = reduced.matches || rss ? toneTime : 850;
+    const delay = reduced.matches || rss ? toneTime : 350;
     callTimer = setTimeout(() => {
       if (!rss) handoff({
         path: new URL(href, location.href).pathname, time: Date.now(), ext,
@@ -367,16 +386,26 @@ function setupPhone() {
       dial(indexOf(el));
       return;
     }
-    const filter = e.target.closest('.filter-tab');
     const pager = e.target.closest('[data-page-dir]');
-    if (!filter && !pager) return;
-    hangUp();
-    if (filter) {
-      tag = filter.dataset.tag;
-      page = 0;
-    } else page += Number(pager.dataset.pageDir);
-    render();
+    if (pager) changePage(Number(pager.dataset.pageDir));
   });
+
+  filter?.addEventListener('change', () => {
+    hangUp();
+    tag = filter.value;
+    page = 0;
+    const count = render();
+    listStatus.textContent = '共 ' + count + ' 篇文章';
+  });
+
+  function changePage(step) {
+    if (page + step < 0 || page + step >= pages) return;
+    hangUp();
+    page += step;
+    render();
+    listStatus.textContent = '第 ' + (page + 1) + ' 组，共 ' + pages + ' 组';
+    if (!dialog.open) document.querySelector('.ledger-link')?.focus();
+  }
 
   document.addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing || e.repeat ||
@@ -397,15 +426,14 @@ function setupPhone() {
       }
       return;
     }
+    if (!shortcuts.checked) return;
     const index = digits.indexOf(e.key);
     if (index !== -1) {
       e.preventDefault();
       dial(index);
     } else if (pages > 1 && ['[', ']'].includes(e.key)) {
       e.preventDefault();
-      hangUp();
-      page += e.key === ']' ? 1 : -1;
-      render();
+      changePage(e.key === ']' ? 1 : -1);
     }
   });
 
@@ -477,7 +505,6 @@ function setupPhone() {
   const phoneFrame = document.querySelector('.phone-frame');
   const dialog = document.querySelector('#phone-dialog');
   const enlarge = document.querySelector('#enlarge-phone');
-  const curtain = document.querySelector('.dial-curtain');
   const lineInfo = status.parentElement;
   const canEnlarge = matchMedia('(min-width: 900px) and (min-height: 560px)');
   function syncZoom() {
@@ -487,7 +514,7 @@ function setupPhone() {
   syncZoom();
   canEnlarge.addEventListener('change', syncZoom);
   enlarge.addEventListener('click', () => {
-    dialog.append(stage, status, curtain);
+    dialog.append(stage, status);
     dialog.showModal();
     alignCard();
   });
@@ -498,13 +525,11 @@ function setupPhone() {
   dialog.addEventListener('close', () => {
     phoneFrame.append(stage);
     lineInfo.prepend(status);
-    document.body.append(curtain);
     alignCard();
     if (!enlarge.hidden) enlarge.focus({ preventScroll: true });
   });
 
-  const tabs = document.querySelector('.filter-tabs');
-  if (tabs) tabs.hidden = false;
+  if (filter) filter.parentElement.hidden = false;
   document.addEventListener('hotelphone:refresh', () => { hangUp(false); readPosts(); });
   window.addEventListener('storage', e => {
     if (!e.key || e.key.startsWith('phone.read.')) syncMessages();
