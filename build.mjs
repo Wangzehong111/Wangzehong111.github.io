@@ -39,6 +39,9 @@ const ICONS = {
   arrowLeft: `<svg class="icon-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
     <path d="M12.5 8H3.5M7 4.5L3.5 8L7 11.5" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>`,
+  hangUp: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M12 6.5c-4.2 0-8 1.6-10.6 4.3a1.5 1.5 0 0 0 0 2.1l2.8 2.8a1.5 1.5 0 0 0 2.1 0l2-1.8c.3-.3.5-.7.5-1.1v-2.1a13 13 0 0 1 6.4 0v2.1c0 .4.2.8.5 1.1l2 1.8a1.5 1.5 0 0 0 2.1 0l2.8-2.8a1.5 1.5 0 0 0 0-2.1C20 8.1 16.2 6.5 12 6.5Z"/>
+  </svg>`,
   rss: `<svg class="icon-rss" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
     <circle cx="3.5" cy="12.5" r="1.2" fill="currentColor"/>
     <path d="M3 7.5a5.5 5.5 0 0 1 5.5 5.5M3 3.2a9.8 9.8 0 0 1 9.8 9.8" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/>
@@ -788,7 +791,7 @@ ${p.html}
   </div>
 </article>
 ${postNav}
-<p class="back-link"><a href="/">${ICONS.arrowLeft}<span>放回听筒 · 返回首页总机</span></a></p>`;
+<p class="back-link"><a href="/">${ICONS.hangUp}<span>放回听筒 · 返回首页总机</span></a></p>`;
     fs.writeFileSync(
       path.join(dir, 'index.html'),
       layout({ title: p.title, description: p.summary, body, url: `/posts/${p.slug}/`, pageClass: 'page-post' })
