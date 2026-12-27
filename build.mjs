@@ -53,7 +53,7 @@ const ICONS = {
 const FAVICON_URI =
   'data:image/svg+xml,' +
   encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#c9c0ac"/><rect x="4" y="4" width="24" height="24" rx="2" fill="#e2dac9"/><rect x="8" y="8" width="5" height="5" rx="1" fill="#c84004"/><rect x="19" y="8" width="5" height="5" rx="1" fill="#23262b"/><rect x="8" y="19" width="5" height="5" rx="1" fill="#23262b"/><rect x="19" y="19" width="5" height="5" rx="1" fill="#23262b"/></svg>'
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#d2d7de"/><rect x="4" y="4" width="24" height="24" rx="2" fill="#fff"/><rect x="8" y="8" width="5" height="5" rx="1" fill="#ff5a14"/><rect x="19" y="8" width="5" height="5" rx="1" fill="#23262b"/><rect x="8" y="19" width="5" height="5" rx="1" fill="#23262b"/><rect x="19" y="19" width="5" height="5" rx="1" fill="#23262b"/></svg>'
   );
 
 // ---------- tiny markdown ----------
@@ -271,8 +271,7 @@ function layout({ title, description, body, url, pageClass = '', extraHead = '',
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(fullTitle)}</title>
 <meta name="description" content="${escapeHtml(desc)}">
-<meta name="theme-color" content="#b5b2aa" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121316" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff">
 <meta property="og:title" content="${escapeHtml(fullTitle)}">
 <meta property="og:description" content="${escapeHtml(desc)}">
 <meta property="og:type" content="${isPost ? 'article' : 'website'}">
@@ -335,20 +334,15 @@ ${
 }
 <script>
   (function () {
-    // 1. Theme toggle synced across header & phone * key
+    // 1. Match the browser chrome to the selected theme.
     var headerToggle = document.getElementById('theme-toggle');
     function syncThemeLabels(theme) {
-      var next = theme === 'dark' ? '切换至白昼模式' : '切换至夜灯模式';
+      var next = theme === 'dark' ? '切换至浅色主题' : '切换至深色主题';
+      document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#141619' : '#ffffff';
       if (headerToggle) {
         headerToggle.setAttribute('aria-label', next);
         headerToggle.setAttribute('title', next);
       }
-      var lampBtns = document.querySelectorAll('[data-action="toggle-theme"]');
-      lampBtns.forEach(function (btn) {
-        btn.setAttribute('aria-label', next);
-        var stateEl = btn.querySelector('.lamp-state-text');
-        if (stateEl) stateEl.textContent = theme === 'dark' ? '夜灯 · 切亮' : '日光 · 切暗';
-      });
     }
     window.__toggleBlogTheme = function () {
       var cur = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -540,8 +534,8 @@ function build() {
 
   const dv = metrics.views.desktop;
   const mv = metrics.views.mobile;
-  const edgeLight = (metrics.edge_bg && metrics.edge_bg.light) || '#b5b2aa';
-  const edgeDark = (metrics.edge_bg && metrics.edge_bg.dark) || '#121316';
+  const edgeLight = metrics.edge_bg?.light || '#e8ebee';
+  const edgeDark = metrics.edge_bg?.dark || '#25282d';
   const cardW = metrics.card_logic_w || 720;
   const cardH = metrics.card_logic_h || 480;
   const cardMatrix = `matrix3d(${dv.card_matrix3d.join(',')})`;
@@ -576,7 +570,7 @@ function build() {
     readingTime: p.readingTime,
   }));
 
-  const indexBody = `<section class="phone-scene" aria-label="复古酒店电话桌面总机">
+  const indexBody = `<section class="phone-scene" aria-label="酒店电话桌面总机">
   <div class="phone-stage" id="phone-stage" style="--stage-scale:0.75">
     <picture class="stage-bg stage-bg-desktop theme-light-only" aria-hidden="true">
       <img src="/phone/phone-desktop-light.webp" alt="" width="${dv.res_w}" height="${dv.res_h}" decoding="async" fetchpriority="high">
@@ -656,7 +650,7 @@ function build() {
   <div class="mobile-directory" aria-label="手机分机索引">
     <div class="mob-head">
       <div class="mob-title-group">
-        <span class="mob-brand">${escapeHtml(SITE.title)}</span>
+        <span class="mob-brand">分机目录</span>
         <span class="mob-note"><span class="lamp-dot" aria-hidden="true"></span><span>点键或条目直拨</span></span>
       </div>
     </div>
