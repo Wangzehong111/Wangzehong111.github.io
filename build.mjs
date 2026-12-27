@@ -699,7 +699,7 @@ function build() {
         <button type="button" id="take-apart" aria-pressed="false">拆解</button>
         <button type="button" id="show-photo" aria-pressed="false">实景</button>
         <button type="button" id="show-keys" aria-expanded="false" aria-controls="phone-keys">按键说明</button>
-        <button type="button" id="enlarge-phone" aria-label="放大电话实景" title="放大电话实景" aria-haspopup="dialog" hidden>
+        <button type="button" id="enlarge-phone" aria-label="放大电话实景" title="放大电话实景" aria-haspopup="dialog" aria-controls="phone-dialog" aria-expanded="false" hidden>
           <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/>
           </svg>
@@ -716,7 +716,7 @@ function build() {
     </div>
     <label><input type="checkbox" id="enable-shortcuts" checked>启用键盘快捷键</label>
   </div>
-  <dialog id="phone-dialog" aria-label="放大电话">
+  <dialog id="phone-dialog" aria-label="电话实景" aria-modal="true">
     <button type="button" id="close-phone" aria-label="收起电话" autofocus>
       <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
         <path d="m4 4 12 12M4 16 16 4"/>
@@ -791,7 +791,7 @@ ${p.html}
   </div>
 </article>
 ${postNav}
-<p class="back-link"><a href="/">${ICONS.hangUp}<span>放回听筒 · 返回首页总机</span></a></p>`;
+<p class="back-link"><a href="/" aria-label="挂断，返回首页">${ICONS.hangUp}挂断</a></p>`;
     fs.writeFileSync(
       path.join(dir, 'index.html'),
       layout({ title: p.title, description: p.summary, body, url: `/posts/${p.slug}/`, pageClass: 'page-post' })

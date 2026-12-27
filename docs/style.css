@@ -461,6 +461,11 @@ main { flex: 1 0 auto; }
   display: grid;
   place-items: center;
   aspect-ratio: 396 / 327;
+  transition: opacity 180ms ease-in;
+}
+.phone-scene:has(#phone-dialog.expanded) .phone-frame {
+  opacity: 0;
+  transition: opacity 120ms ease-out;
 }
 .show-photo .phone-frame { aspect-ratio: 1080 / 1040; }
 .show-photo .telephone-figure,
@@ -568,7 +573,12 @@ main { flex: 1 0 auto; }
   color: var(--ink);
   background: var(--desk-bg);
 }
-#phone-dialog::backdrop { background: rgb(12 16 21 / 58%); }
+#phone-dialog::backdrop {
+  background: rgb(12 16 21 / 58%);
+  opacity: 0;
+  transition: opacity 210ms ease;
+}
+#phone-dialog.expanded::backdrop { opacity: 1; }
 #phone-dialog #line-status {
   position: absolute;
   inset: 0 15% auto;
@@ -586,6 +596,17 @@ main { flex: 1 0 auto; }
   background: var(--paper);
 }
 html:has(#phone-dialog[open]) { overflow: hidden; }
+
+/* Use the wider-spaced mobile keypad and keep the close button off the handset. */
+@media (max-width: 899px), (max-height: 559px) {
+  #phone-dialog {
+    container: compact / inline-size;
+    width: min(100vw - 1rem, 100dvh - 4rem, 43rem);
+    padding-top: 48px;
+  }
+  #close-phone { top: 2px; right: 4px; background: transparent; }
+  #phone-dialog #line-status { inset-inline: 3rem; line-height: 48px; }
+}
 
 .stage-bg,
 .stage-bg img,
@@ -1274,6 +1295,8 @@ html:has(#phone-dialog[open]) { overflow: hidden; }
 
 .back-link { max-width: 42rem; margin: 2rem auto 0; font-size: 0.92rem; font-weight: 500; color: var(--accent); }
 .back-link a { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0; }
+.page-post .back-link a { min-height: 44px; }
+.page-post .back-link a:hover { color: var(--accent-hover); }
 
 .not-found { max-width: 32rem; margin: clamp(3rem, 10vw, 5.5rem) auto; text-align: center; }
 .not-found-code { margin: 0; font-family: var(--mono); font-size: clamp(4.2rem, 12vw, 5.6rem); font-weight: 700; line-height: 1; color: var(--accent); }
@@ -1424,6 +1447,7 @@ html:has(#phone-dialog[open]) { overflow: hidden; }
 /* ---------- Reduced Motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  #phone-dialog::backdrop { transition: none; }
   .stage-lamp, .lamp-glow { animation: none !important; }
   .raised .receiver, .raised .wire, .figure-key.is-pressed .cap { transform: none; }
   .exploded .callouts { transition-delay: 0s; }
