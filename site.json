@@ -1,7 +1,7 @@
 {
   "title": "Hammer 的博客",
   "author": "Hammer",
-  "description": "写点东西，占个位。",
+  "description": "这里记录我用 Markdown 写博客的过程。",
   "url": "https://wangzehong111.github.io",
   "nav": [
     { "label": "文章", "href": "/" },

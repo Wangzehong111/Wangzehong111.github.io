@@ -2,14 +2,18 @@
 export const escapeHtml = value => String(value)
   .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
-export function articleList(posts) {
+export function articleList(posts, showYears = spansYears(posts)) {
   let year;
   return posts.map((post, index) => {
     const y = post.date.slice(0, 4);
-    const heading = year === y ? '' : '<h3 class="ledger-year">' + escapeHtml(y) + '</h3>';
+    const heading = !showYears || year === y ? '' : '<h3 class="ledger-year">' + escapeHtml(y) + '</h3>';
     year = y;
     return articleRow(post, index, heading);
   }).join('\n') || '<li class="ledger-empty">暂无文章</li>';
+}
+
+export function spansYears(posts) {
+  return posts.length > 1 && posts[0].date.slice(0, 4) !== posts.at(-1).date.slice(0, 4);
 }
 
 function articleRow(post, index, heading) {

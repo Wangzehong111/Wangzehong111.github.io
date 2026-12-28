@@ -593,7 +593,7 @@ function build() {
 <noscript><style>#theme-toggle, .bedside-lamp { display: none }</style></noscript>
 `;
 
-  const tagFilter = allTags.length >= 2
+  const tagFilter = totalPages > 1 && allTags.length >= 2
     ? `<label class="tag-filter" hidden>
         <select id="tag-filter" aria-label="按标签筛选文章" aria-controls="ledger-list">
           <option value="">全部标签</option>
@@ -614,14 +614,13 @@ function build() {
 
   const aboutFile = path.join(ROOT, 'about.md');
   const aboutText = fs.existsSync(aboutFile) ? fs.readFileSync(aboutFile, 'utf8') : '';
-  const intro = aboutText.trim().split(/\r?\n\s*\r?\n/).find(p => p !== `你好，我是 ${SITE.author}。` && !p.startsWith('#'));
   const owner = new URL(SITE.url).hostname.match(/^([\w-]+)\.github\.io$/i)?.[1];
   const indexBody = `<section class="profile" aria-labelledby="profile-name">
   <div class="profile-head">
     <h1 id="profile-name">${escapeHtml(SITE.author)}</h1>
     ${themeToggle}
   </div>
-  <p>${intro ? inline(intro) : ''}${intro !== SITE.description ? `<span>${escapeHtml(SITE.description)}</span>` : ''}</p>
+  ${SITE.description ? `<p>${escapeHtml(SITE.description)}</p>` : ''}
   <nav class="profile-links" aria-label="个人链接">
     ${owner ? `<a href="https://github.com/${owner}" rel="me">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
@@ -635,7 +634,7 @@ function build() {
 <section class="desk-ledger" aria-labelledby="article-heading">
   <div class="ledger-head">
     <h2 id="article-heading">文章</h2>
-    ${tagFilter}
+${tagFilter}
   </div>
   <p class="visually-hidden" id="list-status" role="status"></p>
   <ul class="ledger-list" id="ledger-list" role="list">
@@ -692,8 +691,6 @@ function build() {
 
         <div class="receiver-travel" aria-hidden="true"></div>
         <div class="cord" aria-hidden="true"></div>
-        <div class="light-pool" aria-hidden="true"></div>
-        <div class="desk-shadow" aria-hidden="true"></div>
         <button type="button" id="handset" aria-label="提起听筒" title="提起听筒"></button>
         <button type="button" id="message-lamp" aria-label="查看未读文章数"></button>
         <div class="number-window" aria-hidden="true"><span>EXT</span><b>––</b></div>
@@ -711,7 +708,7 @@ function build() {
                   const ext = fmtExt(i + 1);
                   return `<a class="card-entry" href="/posts/${escapeHtml(p.slug)}/" data-pair-slot="${i}" data-ext="${ext}" data-title="${escapeHtml(p.title)}">
                 <span class="entry-num">${ext}</span>
-                <span class="entry-body"><span class="entry-title">${escapeHtml(p.title)}</span><span class="entry-hint">按 ${i + 1} 拨号</span></span>
+                <span class="entry-title">${escapeHtml(p.title)}</span>
               </a>`;
                 })
                 .join('\n          ')}
@@ -743,9 +740,8 @@ function build() {
         <span class="message-count"><span class="lamp-dot" aria-hidden="true"></span><span></span></span>
       </div>
       <div class="plate-actions">
-        <button type="button" id="take-apart" aria-pressed="false">拆解</button>
-        <button type="button" id="show-photo" aria-pressed="false">实景</button>
         <button type="button" id="show-keys" aria-expanded="false" aria-controls="phone-keys">按键说明</button>
+        <button type="button" id="show-views" aria-expanded="false" aria-controls="phone-views">视图</button>
         <button type="button" id="enlarge-phone" aria-label="放大电话" title="放大电话" aria-haspopup="dialog" aria-controls="phone-dialog" aria-expanded="false" hidden>
           <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/>
@@ -755,13 +751,17 @@ function build() {
     </div>
   </figure>
   <div id="phone-keys" hidden>
-    <p>按文章旁的数字拨号。再按听筒或 Esc 挂断。</p>
+    <p>按文章旁的数字打开文章。按听筒或 Esc 挂断。</p>
     <div class="phone-services">
       <a class="phone-service" data-pair-key="10" href="/about/" data-ext="00" data-title="关于"><span class="svc-key">0</span><span>关于</span></a>
       <button class="phone-service" data-pair-key="9" type="button" data-action="redial"><span class="svc-key">*</span><span>重拨</span></button>
       <a class="phone-service" data-pair-key="11" href="/feed.xml"><span class="svc-key">#</span><span>RSS</span></a>
     </div>
     <label><input type="checkbox" id="enable-shortcuts" checked>启用键盘快捷键</label>
+  </div>
+  <div id="phone-views" class="plate-actions" hidden>
+    <button type="button" id="take-apart" aria-pressed="false">拆解</button>
+    <button type="button" id="show-photo" aria-pressed="false">实景</button>
     <button type="button" id="show-card" aria-haspopup="dialog" aria-controls="phone-dialog" aria-expanded="false">查看分机卡</button>
   </div>
   </div>
@@ -798,7 +798,6 @@ function build() {
   // posts
   for (let idx = 0; idx < posts.length; idx++) {
     const p = posts[idx];
-    const ext = fmtExt(idx + 1);
     const newer = idx > 0 ? posts[idx - 1] : null;
     const older = idx < posts.length - 1 ? posts[idx + 1] : null;
     const dir = path.join(OUT, 'posts', p.slug);
@@ -812,7 +811,7 @@ function build() {
   ${
     newer
       ? `<a class="post-nav-link post-nav-prev" href="/posts/${newer.slug}/">
-    <span class="post-nav-label">${ICONS.arrowLeft}<span>较新一篇 · EXT ${fmtExt(idx)}</span></span>
+    <span class="post-nav-label">${ICONS.arrowLeft}<span>较新一篇</span></span>
     <span class="post-nav-title">${escapeHtml(newer.title)}</span>
   </a>`
       : '<span></span>'
@@ -820,7 +819,7 @@ function build() {
   ${
     older
       ? `<a class="post-nav-link post-nav-next" href="/posts/${older.slug}/">
-    <span class="post-nav-label"><span>较早一篇 · EXT ${fmtExt(idx + 2)}</span>${ICONS.arrowRight}</span>
+    <span class="post-nav-label"><span>较早一篇</span>${ICONS.arrowRight}</span>
     <span class="post-nav-title">${escapeHtml(older.title)}</span>
   </a>`
       : '<span></span>'
@@ -841,8 +840,6 @@ function build() {
   <header class="post-header">
     <h1>${escapeHtml(p.title)}</h1>
     <div class="post-meta">
-      <span class="ext-chip">EXT ${ext}</span>
-      <span class="meta-dot" aria-hidden="true">·</span>
       <time datetime="${p.date}">${fmtDate(p.date)}</time>
       <span class="meta-dot" aria-hidden="true">·</span>
       <span>${p.readingTime} 分钟阅读</span>

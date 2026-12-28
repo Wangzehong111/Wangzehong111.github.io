@@ -4,24 +4,23 @@
     <title>Hammer 的博客</title>
     <link>https://wangzehong111.github.io/</link>
     <atom:link href="https://wangzehong111.github.io/feed.xml" rel="self" type="application/rss+xml" />
-    <description>写点东西，占个位。</description>
+    <description>这里记录我用 Markdown 写博客的过程。</description>
     <language>zh-CN</language>
     <item>
-      <title>第一篇</title>
+      <title>博客文章的发布流程</title>
       <link>https://wangzehong111.github.io/posts/hello-world/</link>
       <guid>https://wangzehong111.github.io/posts/hello-world/</guid>
       <pubDate>Sat, 26 Dec 2026 00:00:00 GMT</pubDate>
-      <description>博客搭好了，先占个位。</description>
+      <description>从 Markdown 排版到生成静态页面，记录一篇文章的发布步骤。</description>
       <category>随笔</category>
     </item>
     <item>
-      <title>第二篇占位</title>
+      <title>Markdown 插图示例</title>
       <link>https://wangzehong111.github.io/posts/placeholder/</link>
       <guid>https://wangzehong111.github.io/posts/placeholder/</guid>
       <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
-      <description>再来一篇，看看列表排版。</description>
+      <description>用首页的像素房间演示图片路径和替代文字的写法。</description>
       <category>笔记</category>
-      <category>占位</category>
     </item>
   </channel>
 </rss>

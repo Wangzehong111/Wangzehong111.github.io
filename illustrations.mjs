@@ -243,7 +243,7 @@ function projectPhone(digits, front) {
         group(`transform="translate(${front ? '-24.4 30.09' : '0 0'})"`,
           `<circle cx="47.4" cy="-23.5" r="6.6" fill="url(#lens)"/><ellipse cx="45" cy="-26" rx="2.5" ry="1.3" fill="#fff9" stroke="none"/>
        <circle class="lamp-glow" cx="47.4" cy="-23.5" r="10" fill="#ff451d" filter="url(#glow)" stroke="none"/>
-       <circle class="lamp-target" cx="47.4" cy="-23.5" r="15" fill="transparent" stroke="none"/>`),
+       <rect class="lamp-target" x="27.4" y="-36.5" width="40" height="30" fill="transparent" stroke="none"/>`),
     );
   }
 
@@ -304,7 +304,7 @@ function projectPhone(digits, front) {
       1,
       8,
       -8,
-      rect(222, 199, 12, '#1c211d', 'opacity=".21" filter="url(#floor-shadow)" stroke="none"'),
+      rect(222, 199, 12, '#1c211d', 'opacity=".12" filter="url(#floor-shadow)" stroke="none"'),
     ) +
     box(6, 6, 0, 204, 182, 6, 4, graphite) +
     box(0, 0, 5, 216, 194, 5, 4, edge);
