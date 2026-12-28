@@ -345,7 +345,11 @@ ${isHome || isPost ? `<style>@media (prefers-reduced-motion: no-preference) { @v
 </head>
 <body id="top"${pageClass ? ` class="${pageClass}"` : ''}>
 <a class="skip-link" href="#main-content">跳至正文</a>
-${isHome ? `<header class="site-header coast" aria-hidden="true"></header>` : `<header class="site-header">
+${isHome ? `<div class="hotel-room">
+  <button type="button" class="bedside-lamp" aria-labelledby="lamp-name theme-toggle" title="切换明暗主题">
+    <span class="visually-hidden" id="lamp-name">床头灯</span>
+  </button>
+</div>` : `<header class="site-header">
   <div class="site-header-inner">
     <a class="brand" href="/">
       ${ICONS.brand}
@@ -586,7 +590,7 @@ function build() {
   const extraHead = `<style>
   :root { --phone-edge-light: ${edgeLight}; --phone-edge-dark: ${edgeDark}; }
 </style>
-<noscript><style>#theme-toggle { display: none }</style></noscript>
+<noscript><style>#theme-toggle, .bedside-lamp { display: none }</style></noscript>
 `;
 
   const tagFilter = allTags.length >= 2
@@ -781,7 +785,10 @@ function build() {
       url: '/',
       pageClass: 'page-home',
       extraHead,
-      extraScript: `<script id="posts-data" type="application/json">${JSON.stringify(postsMetaForClient).replace(/</g, '\\u003c')}</script>
+      extraScript: `<script>
+  document.querySelector('.bedside-lamp').addEventListener('click', window.__toggleBlogTheme);
+</script>
+<script id="posts-data" type="application/json">${JSON.stringify(postsMetaForClient).replace(/</g, '\\u003c')}</script>
 <script id="phone-config" type="application/json">${JSON.stringify({
         pageSize: PAGE_SIZE, digits: KEY_DIGITS, subs: KEY_SUBS, renderWidth: dv.res_w,
       })}</script>\n`,

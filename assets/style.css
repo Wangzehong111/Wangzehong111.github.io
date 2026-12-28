@@ -298,25 +298,46 @@ main { flex: 1 0 auto; }
 @keyframes paper-out { to { opacity: 0; } }
 @keyframes paper-in { from { opacity: 0; } }
 
-/* Center the lighthouse and sailboat as the wide coastline crops on mobile. */
-.page-home .coast {
-  position: static;
-  z-index: auto;
-  height: clamp(10rem, 16vw, 14.5rem);
-  background: url('/coast-day.png') center top / auto 100% no-repeat;
-  image-rendering: pixelated;
-  border: 0;
-  flex: none;
-}
-[data-theme="dark"] .page-home .coast { background-image: url('/coast-night.png'); }
-@media (min-width: 2161px) {
-  .page-home .coast { height: 10.74vw; }
-}
-.page-home main {
+/* Frame the guest room and the writing in the same column. */
+.hotel-room, .page-home main {
   width: min(39rem, 100% - 3rem);
   margin-inline: auto;
-  padding: clamp(3.5rem, 8vh, 6.5rem) 0 2rem;
 }
+.hotel-room {
+  position: relative;
+  flex: none;
+  margin-top: clamp(2rem, 6vh, 5rem);
+  aspect-ratio: 3 / 1;
+  border-radius: 4px;
+  background: url('/room-day.webp') center / cover no-repeat;
+}
+.hotel-room::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #242735 url('/room-night.webp') center / cover no-repeat;
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+[data-theme="dark"] .hotel-room::before { opacity: 1; }
+/* Keep the switch on the illustrated lamp when the sides crop on narrow screens. */
+.bedside-lamp {
+  position: absolute;
+  top: 24%;
+  left: 48.5%;
+  transform: translateX(-50%);
+  height: 55%;
+  aspect-ratio: 0.85;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+.bedside-lamp:focus-visible { outline-color: #222; box-shadow: 0 0 0 2px white; }
+.page-home main { padding: clamp(2.25rem, 5vh, 4rem) 0 2rem; }
 .profile-head, .ledger-head, .home-footer, .phone-tools {
   display: flex;
   align-items: center;
@@ -489,7 +510,8 @@ main { flex: 1 0 auto; }
   scroll-margin-bottom: 1.5rem;
 }
 @media (max-width: 540px) {
-  .page-home main { padding-top: 3rem; }
+  .hotel-room { margin-top: 1.5rem; aspect-ratio: 2.4; }
+  .page-home main { padding-top: 2rem; }
   .profile h1 { font-size: 2rem; }
   .profile p { font-size: 1rem; }
   .desk-ledger { margin-top: 2.75rem; }
@@ -1641,7 +1663,7 @@ html:has(#phone-dialog[open]) { overflow: hidden; }
   .page-post .brand { font-size: 0.94rem; }
 }
 @media (max-width: 359px) {
-  .page-home main { width: calc(100% - 2rem); }
+  .hotel-room, .page-home main { width: calc(100% - 2rem); }
   .page-post .brand { font-size: 0.85rem; }
   :is(.page-home, .page-post) { --layout-width: calc(100% - 1.5rem); }
   .plate-footer, .line-info { padding-inline: 0; }
