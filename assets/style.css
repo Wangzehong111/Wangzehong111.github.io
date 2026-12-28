@@ -309,14 +309,15 @@ main { flex: 1 0 auto; }
   margin-top: clamp(2rem, 6vh, 5rem);
   aspect-ratio: 3 / 1;
   border-radius: 4px;
-  background: url('/room-day.webp') center / cover no-repeat;
+  background: url('/room-day.png') center / cover no-repeat;
+  image-rendering: pixelated;
 }
 .hotel-room::before {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: #242735 url('/room-night.webp') center / cover no-repeat;
+  background: #242735 url('/room-night.png') center / cover no-repeat;
   opacity: 0;
   transition: opacity 240ms ease;
 }
