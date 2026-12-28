@@ -3,7 +3,7 @@
 // 用法: node build.mjs
 import fs from 'node:fs';
 import { telephoneFigure } from './illustrations.mjs';
-import { articleRow, escapeHtml } from './assets/ledger.mjs';
+import { articleList, escapeHtml } from './assets/ledger.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -262,6 +262,19 @@ function loadPhoneMetrics() {
   return null;
 }
 
+const soundToggle = `      <button id="sound-toggle" type="button" aria-label="声音，电话音效和中文报号" aria-pressed="false" hidden>
+        <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 7h3l5-4v14l-5-4H2z"/>
+          <path class="speaker-on" d="M13 7a4.5 4.5 0 0 1 0 6M15.5 4.5a8 8 0 0 1 0 11"/>
+          <path class="speaker-off" d="m13 8 4 4m0-4-4 4"/>
+        </svg>
+        <span>声音</span>
+      </button>`;
+const themeToggle = `      <button id="theme-toggle" type="button" aria-label="切换浅色或深色主题" title="切换主题">
+        ${ICONS.sun}
+        ${ICONS.moon}
+      </button>`;
+
 // ---------- layout ----------
 function layout({ title, description, body, url, pageClass = '', extraHead = '', extraScript = '', hasToc = false }) {
   const fullTitle = title ? `${title} · ${SITE.title}` : SITE.title;
@@ -304,14 +317,14 @@ ${isHome || isPost ? `<style>@media (prefers-reduced-motion: no-preference) { @v
     transition.ready.catch(() => {});
     const path = otherURL && new URL(otherURL).pathname;
     let title = document.querySelector('.page-post .post-header h1');
-    if (title && path && path !== '/') return transition.skipTransition();
+    if (path && (title ? path !== '/' : !path.startsWith('/posts/'))) return transition.skipTransition();
     if (!title && !document.querySelector('dialog[open]')) {
       const link = Array.from(document.querySelectorAll('.ledger-link')).find(a => a.pathname === path);
       title = link?.querySelector('.ledger-title');
     }
     if (!title) return;
     const box = title.getBoundingClientRect();
-    const top = document.querySelector('.site-header').getBoundingClientRect().bottom;
+    const top = document.querySelector('.page-post .site-header')?.getBoundingClientRect().bottom || 0;
     const line = parseFloat(getComputedStyle(title).lineHeight);
     if (box.top < top || box.bottom > innerHeight || box.height > line + 1) return;
     title.style.viewTransitionName = 'reading-title';
@@ -332,7 +345,7 @@ ${isHome || isPost ? `<style>@media (prefers-reduced-motion: no-preference) { @v
 </head>
 <body id="top"${pageClass ? ` class="${pageClass}"` : ''}>
 <a class="skip-link" href="#main-content">跳至正文</a>
-<header class="site-header">
+${isHome ? `<header class="site-header coast" aria-hidden="true"></header>` : `<header class="site-header">
   <div class="site-header-inner">
     <a class="brand" href="/">
       ${ICONS.brand}
@@ -340,33 +353,23 @@ ${isHome || isPost ? `<style>@media (prefers-reduced-motion: no-preference) { @v
     </a>
     <nav aria-label="主导航">
       ${navHtml}${hasPhone ? `
-      <button id="sound-toggle" type="button" aria-label="声音，电话音效和中文报号" aria-pressed="false" hidden>
-        <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M2 7h3l5-4v14l-5-4H2z"/>
-          <path class="speaker-on" d="M13 7a4.5 4.5 0 0 1 0 6M15.5 4.5a8 8 0 0 1 0 11"/>
-          <path class="speaker-off" d="m13 8 4 4m0-4-4 4"/>
-        </svg>
-        <span>声音</span>
-      </button>` : ''}
-      <button id="theme-toggle" type="button" aria-label="切换浅色或深色主题" title="切换主题">
-        ${ICONS.sun}
-        ${ICONS.moon}
-      </button>
+${soundToggle}` : ''}
+${themeToggle}
     </nav>
   </div>
   ${isPost ? '<div class="reading-progress" aria-hidden="true"><span class="reading-progress-bar"></span></div>' : ''}
-</header>
+</header>`}
 <div class="site-shell">
   <main id="main-content">
 ${body}
   </main>
-  <footer class="site-footer">
+${isHome ? '' : `  <footer class="site-footer">
     <span class="footer-copy">© ${new Date().getFullYear()} ${escapeHtml(SITE.author)}</span>
     <div class="footer-links">
       <a class="footer-rss" href="/feed.xml">${ICONS.rss}<span>RSS</span></a>
       <a class="footer-top" href="#top">回到顶部</a>
     </div>
-  </footer>
+  </footer>`}
 </div>
 
 <script>
@@ -583,7 +586,7 @@ function build() {
   const extraHead = `<style>
   :root { --phone-edge-light: ${edgeLight}; --phone-edge-dark: ${edgeDark}; }
 </style>
-<noscript><style>.page-home main { grid-template-columns: 1fr } .phone-scene { display: none }</style></noscript>
+<noscript><style>#theme-toggle { display: none }</style></noscript>
 `;
 
   const tagFilter = allTags.length >= 2
@@ -602,19 +605,37 @@ function build() {
     slug: p.slug,
     date: p.date,
     title: p.title,
-    summary: p.summary,
     tags: p.tags,
-    readingTime: p.readingTime,
   }));
 
-  const indexBody = `<section class="desk-ledger" aria-labelledby="article-heading">
+  const aboutFile = path.join(ROOT, 'about.md');
+  const aboutText = fs.existsSync(aboutFile) ? fs.readFileSync(aboutFile, 'utf8') : '';
+  const intro = aboutText.trim().split(/\r?\n\s*\r?\n/).find(p => p !== `你好，我是 ${SITE.author}。` && !p.startsWith('#'));
+  const owner = new URL(SITE.url).hostname.match(/^([\w-]+)\.github\.io$/i)?.[1];
+  const indexBody = `<section class="profile" aria-labelledby="profile-name">
+  <div class="profile-head">
+    <h1 id="profile-name">${escapeHtml(SITE.author)}</h1>
+    ${themeToggle}
+  </div>
+  <p>${intro ? inline(intro) : ''}${intro !== SITE.description ? `<span>${escapeHtml(SITE.description)}</span>` : ''}</p>
+  <nav class="profile-links" aria-label="个人链接">
+    ${owner ? `<a href="https://github.com/${owner}" rel="me">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.39v-1.49c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.82-2.15-.08-.2-.35-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.43 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.08-1.88 3.75-3.66 3.95.29.25.54.74.54 1.49v2.32c0 .22.15.47.55.39A8 8 0 0 0 8 0Z"/>
+      </svg>GitHub</a>` : ''}
+    ${SITE.nav.filter(n => n.href !== '/').map(n => `<a href="${escapeHtml(n.href)}">${escapeHtml(n.label)}</a>`).join('')}
+    <a href="/feed.xml">${ICONS.rss}RSS</a>
+  </nav>
+</section>
+
+<section class="desk-ledger" aria-labelledby="article-heading">
   <div class="ledger-head">
-    <h1 id="article-heading">文章索引</h1>
+    <h2 id="article-heading">文章</h2>
     ${tagFilter}
   </div>
   <p class="visually-hidden" id="list-status" role="status"></p>
   <ul class="ledger-list" id="ledger-list" role="list">
-    ${posts.map(articleRow).join('\n    ') || '<li class="ledger-empty">暂无文章</li>'}
+    ${articleList(posts)}
   </ul>
   <div class="group-pager ledger-pager" hidden>
     <button class="pager-btn" type="button" data-page-dir="-1" data-shortcut="[">上一组</button>
@@ -623,37 +644,46 @@ function build() {
   </div>
 </section>
 
-<aside class="phone-scene" aria-labelledby="phone-heading">
+<footer class="home-footer">
+  <span class="footer-copy">© ${new Date().getFullYear()} ${escapeHtml(SITE.author)}</span>
+  <aside class="phone-scene" aria-labelledby="phone-heading" hidden>
+  <div class="phone-tools">
+    <button id="phone-toggle" type="button" aria-expanded="false" aria-controls="phone-panel" title="拨号阅读">
+      <span>拨号阅读</span>
+    </button>
+    ${soundToggle}
+  </div>
+  <div id="phone-panel" inert>
   <figure class="plate">
     <figcaption class="visually-hidden" id="phone-heading">分机直拨</figcaption>
     <div class="phone-frame">
       ${telephoneFigure(KEY_DIGITS)}
       <div class="phone-stage" id="phone-stage" style="--stage-scale:0.75">
         <picture class="stage-bg stage-bg-desktop theme-light-only" aria-hidden="true">
-          <img src="/phone/phone-desktop-light.webp" alt="" width="${dv.res_w}" height="${dv.res_h}" decoding="async" fetchpriority="low">
+          <img loading="lazy" src="/phone/phone-desktop-light.webp" alt="" width="${dv.res_w}" height="${dv.res_h}" decoding="async" fetchpriority="low">
         </picture>
         <picture class="stage-bg stage-bg-desktop theme-dark-only" aria-hidden="true">
-          <img src="/phone/phone-desktop-dark.webp" alt="" width="${dv.res_w}" height="${dv.res_h}" decoding="async" fetchpriority="low">
+          <img loading="lazy" src="/phone/phone-desktop-dark.webp" alt="" width="${dv.res_w}" height="${dv.res_h}" decoding="async" fetchpriority="low">
         </picture>
         <picture class="stage-bg stage-bg-mobile theme-light-only" aria-hidden="true">
-          <img src="/phone/phone-mobile-light.webp" alt="" width="${mv.res_w}" height="${mv.res_h}" decoding="async" fetchpriority="low">
+          <img loading="lazy" src="/phone/phone-mobile-light.webp" alt="" width="${mv.res_w}" height="${mv.res_h}" decoding="async" fetchpriority="low">
         </picture>
         <picture class="stage-bg stage-bg-mobile theme-dark-only" aria-hidden="true">
-          <img src="/phone/phone-mobile-dark.webp" alt="" width="${mv.res_w}" height="${mv.res_h}" decoding="async" fetchpriority="low">
+          <img loading="lazy" src="/phone/phone-mobile-dark.webp" alt="" width="${mv.res_w}" height="${mv.res_h}" decoding="async" fetchpriority="low">
         </picture>
 
-        <img class="stage-lifted stage-view-desktop theme-light-only" src="/phone/phone-desktop-lifted-light.webp" alt="" width="${dv.res_w}" height="${dv.res_h}" aria-hidden="true">
-        <img class="stage-lifted stage-view-desktop theme-dark-only" src="/phone/phone-desktop-lifted-dark.webp" alt="" width="${dv.res_w}" height="${dv.res_h}" aria-hidden="true">
-        <img class="stage-lifted stage-view-mobile theme-light-only" src="/phone/phone-mobile-lifted-light.webp" alt="" width="${mv.res_w}" height="${mv.res_h}" aria-hidden="true">
-        <img class="stage-lifted stage-view-mobile theme-dark-only" src="/phone/phone-mobile-lifted-dark.webp" alt="" width="${mv.res_w}" height="${mv.res_h}" aria-hidden="true">
+        <img class="stage-lifted stage-view-desktop theme-light-only" loading="lazy" src="/phone/phone-desktop-lifted-light.webp" alt="" width="${dv.res_w}" height="${dv.res_h}" aria-hidden="true">
+        <img class="stage-lifted stage-view-desktop theme-dark-only" loading="lazy" src="/phone/phone-desktop-lifted-dark.webp" alt="" width="${dv.res_w}" height="${dv.res_h}" aria-hidden="true">
+        <img class="stage-lifted stage-view-mobile theme-light-only" loading="lazy" src="/phone/phone-mobile-lifted-light.webp" alt="" width="${mv.res_w}" height="${mv.res_h}" aria-hidden="true">
+        <img class="stage-lifted stage-view-mobile theme-dark-only" loading="lazy" src="/phone/phone-mobile-lifted-dark.webp" alt="" width="${mv.res_w}" height="${mv.res_h}" aria-hidden="true">
 
-        <img class="stage-lamp stage-view-desktop theme-light-only" src="/phone/lamp-desktop-light.webp" alt="" aria-hidden="true"
+        <img class="stage-lamp stage-view-desktop theme-light-only" loading="lazy" src="/phone/lamp-desktop-light.webp" alt="" aria-hidden="true"
           style="left:${dv.lamp_pct.left}%;top:${dv.lamp_pct.top}%;width:${dv.lamp_pct.width}%;height:${dv.lamp_pct.height}%">
-        <img class="stage-lamp stage-view-desktop theme-dark-only" src="/phone/lamp-desktop-dark.webp" alt="" aria-hidden="true"
+        <img class="stage-lamp stage-view-desktop theme-dark-only" loading="lazy" src="/phone/lamp-desktop-dark.webp" alt="" aria-hidden="true"
           style="left:${dv.lamp_pct.left}%;top:${dv.lamp_pct.top}%;width:${dv.lamp_pct.width}%;height:${dv.lamp_pct.height}%">
-        <img class="stage-lamp stage-view-mobile theme-light-only" src="/phone/lamp-mobile-light.webp" alt="" aria-hidden="true"
+        <img class="stage-lamp stage-view-mobile theme-light-only" loading="lazy" src="/phone/lamp-mobile-light.webp" alt="" aria-hidden="true"
           style="left:${mv.lamp_pct.left}%;top:${mv.lamp_pct.top}%;width:${mv.lamp_pct.width}%;height:${mv.lamp_pct.height}%">
-        <img class="stage-lamp stage-view-mobile theme-dark-only" src="/phone/lamp-mobile-dark.webp" alt="" aria-hidden="true"
+        <img class="stage-lamp stage-view-mobile theme-dark-only" loading="lazy" src="/phone/lamp-mobile-dark.webp" alt="" aria-hidden="true"
           style="left:${mv.lamp_pct.left}%;top:${mv.lamp_pct.top}%;width:${mv.lamp_pct.width}%;height:${mv.lamp_pct.height}%">
 
         <div class="receiver-travel" aria-hidden="true"></div>
@@ -730,6 +760,7 @@ function build() {
     <label><input type="checkbox" id="enable-shortcuts" checked>启用键盘快捷键</label>
     <button type="button" id="show-card" aria-haspopup="dialog" aria-controls="phone-dialog" aria-expanded="false">查看分机卡</button>
   </div>
+  </div>
   <dialog id="phone-dialog" aria-label="放大电话" aria-modal="true">
     <button type="button" id="close-phone" aria-label="收起电话" autofocus>
       <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
@@ -738,7 +769,8 @@ function build() {
     </button>
     <div class="zoom-surface"></div>
   </dialog>
-</aside>`;
+  </aside>
+</footer>`;
 
   fs.writeFileSync(
     path.join(OUT, 'index.html'),
@@ -824,9 +856,7 @@ ${postNav}
   }
 
   // about
-  const aboutFile = path.join(ROOT, 'about.md');
   if (fs.existsSync(aboutFile)) {
-    const md = fs.readFileSync(aboutFile, 'utf8');
     const dir = path.join(OUT, 'about');
     fs.mkdirSync(dir, { recursive: true });
     const body = `<article class="post page-about-article">
@@ -839,7 +869,7 @@ ${postNav}
     </div>
   </header>
   <div class="post-content">
-${markdown(md)}
+${markdown(aboutText)}
   </div>
 </article>
 <p class="back-link"><a href="/">${ICONS.arrowLeft}<span>返回首页总机</span></a></p>`;

@@ -1,4 +1,4 @@
-import { articleRow, escapeHtml as esc } from './ledger.mjs';
+import { articleList, escapeHtml as esc } from './ledger.mjs';
 import { announce, play, setSound, silence } from './line.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -138,6 +138,34 @@ function setupPhone() {
   let idleLabel = plate.textContent;
   let callTimer, releaseTimer, noticeTimer;
 
+  const phoneToggle = document.querySelector('#phone-toggle');
+  const panel = document.querySelector('#phone-panel');
+  const phoneFrame = document.querySelector('.phone-frame');
+  let reveal;
+  function showPhone(open) {
+    const from = phoneFrame.getBoundingClientRect();
+    reveal?.cancel();
+    if (!open) {
+      hangUp();
+      setExploded(false);
+      setPhoto(false);
+      keysPanel.hidden = true;
+      keysButton.setAttribute('aria-expanded', 'false');
+    }
+    panel.inert = !open;
+    scene.classList.toggle('is-open', open);
+    phoneToggle.setAttribute('aria-expanded', String(open));
+    phoneToggle.title = phoneToggle.querySelector('span').textContent = open ? '收起电话' : '拨号阅读';
+    if (open) panel.scrollIntoView({ block: 'nearest' });
+    if (!reduced.matches && phoneFrame.animate && from.bottom > 0 && from.top < innerHeight) {
+      const origin = scaleFrom(from, phoneFrame.getBoundingClientRect());
+      reveal = phoneFrame.animate([origin, { transform: 'none' }], {
+        duration: open ? 340 : 240, easing: 'cubic-bezier(.22, .7, .25, 1)',
+      });
+    }
+  }
+  phoneToggle.addEventListener('click', () => showPhone(panel.inert));
+
   shortcuts.checked = get('shortcuts') !== 'off';
   keysButton.addEventListener('click', () => {
     keysPanel.hidden = !keysPanel.hidden;
@@ -211,7 +239,7 @@ function setupPhone() {
         + entries.slice(5).join('') + '</div>'
       : services;
     const list = document.querySelector('#ledger-list');
-    list.innerHTML = group.map(articleRow).join('') || '<li class="ledger-empty">暂无文章</li>';
+    list.innerHTML = articleList(group);
     list.querySelectorAll('.dial-post').forEach(button => { button.hidden = false; });
     if (filter) filter.value = tag;
     document.querySelectorAll('.group-pager').forEach(pager => {
@@ -436,7 +464,7 @@ function setupPhone() {
 
   document.addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing || e.repeat ||
-      e.target.matches('input,textarea,select') || e.target.isContentEditable) return;
+      e.target.matches('input:not([type="checkbox"]),textarea,select') || e.target.isContentEditable) return;
     if (e.target.closest('.telephone-figure [role="button"]') && ['Enter', ' '].includes(e.key)) {
       e.preventDefault();
       e.target.dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -447,17 +475,20 @@ function setupPhone() {
       if (figure.classList.contains('exploded')) {
         setExploded(false);
         hangUp(false);
-      }
-      if (state !== 'idle') {
+      } else if (state !== 'idle') {
         e.preventDefault();
         hangUp();
+      } else if (!panel.inert) {
+        showPhone(false);
+        phoneToggle.focus();
       }
       return;
     }
-    if (!shortcuts.checked) return;
+    if (e.target === shortcuts || !shortcuts.checked) return;
     const index = digits.indexOf(e.key);
     if (index !== -1) {
       e.preventDefault();
+      if (panel.inert) showPhone(true);
       dial(index);
     } else if (pages > 1 && ['[', ']'].includes(e.key)) {
       e.preventDefault();
@@ -530,7 +561,6 @@ function setupPhone() {
     new IntersectionObserver(([entry]) => stage.classList.toggle('out-of-view', !entry.isIntersecting)).observe(stage);
   }
   // Move the same interactive phone into the large view to preserve the call state.
-  const phoneFrame = document.querySelector('.phone-frame');
   const dialog = document.querySelector('#phone-dialog');
   const enlarge = document.querySelector('#enlarge-phone');
   const card = document.querySelector('#show-card');
@@ -575,8 +605,9 @@ function setupPhone() {
   }
   function zoomOrigin() {
     if (opener === card) return { opacity: 0 };
-    const from = phoneFrame.getBoundingClientRect();
-    const to = surface.getBoundingClientRect();
+    return scaleFrom(phoneFrame.getBoundingClientRect(), surface.getBoundingClientRect());
+  }
+  function scaleFrom(from, to) {
     const x = from.left + from.width / 2 - to.left - to.width / 2;
     const y = from.top + from.height / 2 - to.top - to.height / 2;
     return { transform: `translate(${x}px, ${y}px) scale(${from.width / to.width})` };
@@ -647,6 +678,7 @@ function setupPhone() {
     }
   });
   readPosts();
+  scene.hidden = false;
   if (takeTransfer() && !reduced.matches) {
     setLifted(true);
     requestAnimationFrame(() => requestAnimationFrame(() => {

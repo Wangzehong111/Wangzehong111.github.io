@@ -2,17 +2,23 @@
 export const escapeHtml = value => String(value)
   .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
-export function articleRow(post, index) {
+export function articleList(posts) {
+  let year;
+  return posts.map((post, index) => {
+    const y = post.date.slice(0, 4);
+    const heading = year === y ? '' : '<h3 class="ledger-year">' + escapeHtml(y) + '</h3>';
+    year = y;
+    return articleRow(post, index, heading);
+  }).join('\n') || '<li class="ledger-empty">暂无文章</li>';
+}
+
+function articleRow(post, index, heading) {
   const title = escapeHtml(post.title);
   const date = escapeHtml(post.date);
-  return `<li class="ledger-item">
+  return `<li class="ledger-item">${heading}
     <a class="ledger-link" href="/posts/${escapeHtml(post.slug)}/">
-      <h2 class="ledger-title">${title}</h2>
-      ${post.summary ? `<p class="ledger-summary">${escapeHtml(post.summary)}</p>` : ''}
-      <div class="ledger-meta">
-        <time datetime="${date}">${date.replaceAll('-', '.')}</time>
-        <span>${post.readingTime || 1} 分钟阅读</span>
-      </div>
+      <time datetime="${date}" aria-label="${date}">${Number(date.slice(5, 7))} 月 ${Number(date.slice(8, 10))} 日</time>
+      <span class="ledger-title">${title}</span>
     </a>
     <button hidden class="dial-post" type="button" data-pair-slot="${index}" data-shortcut="${index + 1}" title="拨号阅读《${title}》">
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">

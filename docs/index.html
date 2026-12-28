@@ -25,14 +25,14 @@
     transition.ready.catch(() => {});
     const path = otherURL && new URL(otherURL).pathname;
     let title = document.querySelector('.page-post .post-header h1');
-    if (title && path && path !== '/') return transition.skipTransition();
+    if (path && (title ? path !== '/' : !path.startsWith('/posts/'))) return transition.skipTransition();
     if (!title && !document.querySelector('dialog[open]')) {
       const link = Array.from(document.querySelectorAll('.ledger-link')).find(a => a.pathname === path);
       title = link?.querySelector('.ledger-title');
     }
     if (!title) return;
     const box = title.getBoundingClientRect();
-    const top = document.querySelector('.site-header').getBoundingClientRect().bottom;
+    const top = document.querySelector('.page-post .site-header')?.getBoundingClientRect().bottom || 0;
     const line = parseFloat(getComputedStyle(title).lineHeight);
     if (box.top < top || box.bottom > innerHeight || box.height > line + 1) return;
     title.style.viewTransitionName = 'reading-title';
@@ -45,7 +45,7 @@
 <style>
   :root { --phone-edge-light: #e5e6e9; --phone-edge-dark: #202328; }
 </style>
-<noscript><style>.page-home main { grid-template-columns: 1fr } .phone-scene { display: none }</style></noscript>
+<noscript><style>#theme-toggle { display: none }</style></noscript>
 <script>
   (function () {
     var t = null;
@@ -57,30 +57,13 @@
 </head>
 <body id="top" class="page-home">
 <a class="skip-link" href="#main-content">跳至正文</a>
-<header class="site-header">
-  <div class="site-header-inner">
-    <a class="brand" href="/">
-      <svg class="brand-mark" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-    <rect x="2.5" y="4.5" width="15" height="11" rx="1.8" stroke="currentColor" stroke-width="1.5"/>
-    <path d="M2.5 8.5H17.5" stroke="currentColor" stroke-width="1.5"/>
-    <rect x="5.5" y="11" width="2.4" height="2" rx="0.4" fill="currentColor"/>
-    <rect x="8.8" y="11" width="2.4" height="2" rx="0.4" fill="currentColor"/>
-    <rect x="12.1" y="11" width="2.4" height="2" rx="0.4" fill="currentColor"/>
-  </svg>
-      <span>Hammer 的博客</span>
-    </a>
-    <nav aria-label="主导航">
-      <a href="/" aria-current="page">文章</a>
-        <a href="/about/">关于</a>
-      <button id="sound-toggle" type="button" aria-label="声音，电话音效和中文报号" aria-pressed="false" hidden>
-        <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M2 7h3l5-4v14l-5-4H2z"/>
-          <path class="speaker-on" d="M13 7a4.5 4.5 0 0 1 0 6M15.5 4.5a8 8 0 0 1 0 11"/>
-          <path class="speaker-off" d="m13 8 4 4m0-4-4 4"/>
-        </svg>
-        <span>声音</span>
-      </button>
-      <button id="theme-toggle" type="button" aria-label="切换浅色或深色主题" title="切换主题">
+<header class="site-header coast" aria-hidden="true"></header>
+<div class="site-shell">
+  <main id="main-content">
+<section class="profile" aria-labelledby="profile-name">
+  <div class="profile-head">
+    <h1 id="profile-name">Hammer</h1>
+          <button id="theme-toggle" type="button" aria-label="切换浅色或深色主题" title="切换主题">
         <svg class="icon-sun" width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
     <circle cx="10" cy="10" r="3.5" stroke="currentColor" stroke-width="1.6"/>
     <path d="M10 2.5V4.2M10 15.8V17.5M2.5 10H4.2M15.8 10H17.5M4.7 4.7L5.9 5.9M14.1 14.1L15.3 15.3M15.3 4.7L14.1 5.9M5.9 14.1L4.7 15.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
@@ -89,15 +72,24 @@
     <path d="M16.1 12.2A6.5 6.5 0 0 1 7.8 3.9a6.8 6.8 0 1 0 8.3 8.3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
   </svg>
       </button>
-    </nav>
   </div>
-  
-</header>
-<div class="site-shell">
-  <main id="main-content">
+  <p>这里是我的博客，目前还在装修中。<span>写点东西，占个位。</span></p>
+  <nav class="profile-links" aria-label="个人链接">
+    <a href="https://github.com/wangzehong111" rel="me">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.39v-1.49c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.82-2.15-.08-.2-.35-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.43 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.08-1.88 3.75-3.66 3.95.29.25.54.74.54 1.49v2.32c0 .22.15.47.55.39A8 8 0 0 0 8 0Z"/>
+      </svg>GitHub</a>
+    <a href="/about/">关于</a>
+    <a href="/feed.xml"><svg class="icon-rss" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <circle cx="3.5" cy="12.5" r="1.2" fill="currentColor"/>
+    <path d="M3 7.5a5.5 5.5 0 0 1 5.5 5.5M3 3.2a9.8 9.8 0 0 1 9.8 9.8" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/>
+  </svg>RSS</a>
+  </nav>
+</section>
+
 <section class="desk-ledger" aria-labelledby="article-heading">
   <div class="ledger-head">
-    <h1 id="article-heading">文章索引</h1>
+    <h2 id="article-heading">文章</h2>
     <label class="tag-filter" hidden>
         <select id="tag-filter" aria-label="按标签筛选文章" aria-controls="ledger-list">
           <option value="">全部标签</option>
@@ -112,14 +104,10 @@
   </div>
   <p class="visually-hidden" id="list-status" role="status"></p>
   <ul class="ledger-list" id="ledger-list" role="list">
-    <li class="ledger-item">
+    <li class="ledger-item"><h3 class="ledger-year">2026</h3>
     <a class="ledger-link" href="/posts/hello-world/">
-      <h2 class="ledger-title">第一篇</h2>
-      <p class="ledger-summary">博客搭好了，先占个位。</p>
-      <div class="ledger-meta">
-        <time datetime="2026-12-26">2026.12.26</time>
-        <span>1 分钟阅读</span>
-      </div>
+      <time datetime="2026-12-26" aria-label="2026-12-26">12 月 26 日</time>
+      <span class="ledger-title">第一篇</span>
     </a>
     <button hidden class="dial-post" type="button" data-pair-slot="0" data-shortcut="1" title="拨号阅读《第一篇》">
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
@@ -128,14 +116,10 @@
       <span>1</span>
     </button>
   </li>
-    <li class="ledger-item">
+<li class="ledger-item">
     <a class="ledger-link" href="/posts/placeholder/">
-      <h2 class="ledger-title">第二篇占位</h2>
-      <p class="ledger-summary">再来一篇，看看列表排版。</p>
-      <div class="ledger-meta">
-        <time datetime="2026-12-20">2026.12.20</time>
-        <span>1 分钟阅读</span>
-      </div>
+      <time datetime="2026-12-20" aria-label="2026-12-20">12 月 20 日</time>
+      <span class="ledger-title">第二篇占位</span>
     </a>
     <button hidden class="dial-post" type="button" data-pair-slot="1" data-shortcut="2" title="拨号阅读《第二篇占位》">
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
@@ -152,7 +136,23 @@
   </div>
 </section>
 
-<aside class="phone-scene" aria-labelledby="phone-heading">
+<footer class="home-footer">
+  <span class="footer-copy">© 2026 Hammer</span>
+  <aside class="phone-scene" aria-labelledby="phone-heading" hidden>
+  <div class="phone-tools">
+    <button id="phone-toggle" type="button" aria-expanded="false" aria-controls="phone-panel" title="拨号阅读">
+      <span>拨号阅读</span>
+    </button>
+          <button id="sound-toggle" type="button" aria-label="声音，电话音效和中文报号" aria-pressed="false" hidden>
+        <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 7h3l5-4v14l-5-4H2z"/>
+          <path class="speaker-on" d="M13 7a4.5 4.5 0 0 1 0 6M15.5 4.5a8 8 0 0 1 0 11"/>
+          <path class="speaker-off" d="m13 8 4 4m0-4-4 4"/>
+        </svg>
+        <span>声音</span>
+      </button>
+  </div>
+  <div id="phone-panel" inert>
   <figure class="plate">
     <figcaption class="visually-hidden" id="phone-heading">分机直拨</figcaption>
     <div class="phone-frame">
@@ -178,30 +178,30 @@
   </svg>
       <div class="phone-stage" id="phone-stage" style="--stage-scale:0.75">
         <picture class="stage-bg stage-bg-desktop theme-light-only" aria-hidden="true">
-          <img src="/phone/phone-desktop-light.webp" alt="" width="1920" height="1120" decoding="async" fetchpriority="low">
+          <img loading="lazy" src="/phone/phone-desktop-light.webp" alt="" width="1920" height="1120" decoding="async" fetchpriority="low">
         </picture>
         <picture class="stage-bg stage-bg-desktop theme-dark-only" aria-hidden="true">
-          <img src="/phone/phone-desktop-dark.webp" alt="" width="1920" height="1120" decoding="async" fetchpriority="low">
+          <img loading="lazy" src="/phone/phone-desktop-dark.webp" alt="" width="1920" height="1120" decoding="async" fetchpriority="low">
         </picture>
         <picture class="stage-bg stage-bg-mobile theme-light-only" aria-hidden="true">
-          <img src="/phone/phone-mobile-light.webp" alt="" width="1080" height="1040" decoding="async" fetchpriority="low">
+          <img loading="lazy" src="/phone/phone-mobile-light.webp" alt="" width="1080" height="1040" decoding="async" fetchpriority="low">
         </picture>
         <picture class="stage-bg stage-bg-mobile theme-dark-only" aria-hidden="true">
-          <img src="/phone/phone-mobile-dark.webp" alt="" width="1080" height="1040" decoding="async" fetchpriority="low">
+          <img loading="lazy" src="/phone/phone-mobile-dark.webp" alt="" width="1080" height="1040" decoding="async" fetchpriority="low">
         </picture>
 
-        <img class="stage-lifted stage-view-desktop theme-light-only" src="/phone/phone-desktop-lifted-light.webp" alt="" width="1920" height="1120" aria-hidden="true">
-        <img class="stage-lifted stage-view-desktop theme-dark-only" src="/phone/phone-desktop-lifted-dark.webp" alt="" width="1920" height="1120" aria-hidden="true">
-        <img class="stage-lifted stage-view-mobile theme-light-only" src="/phone/phone-mobile-lifted-light.webp" alt="" width="1080" height="1040" aria-hidden="true">
-        <img class="stage-lifted stage-view-mobile theme-dark-only" src="/phone/phone-mobile-lifted-dark.webp" alt="" width="1080" height="1040" aria-hidden="true">
+        <img class="stage-lifted stage-view-desktop theme-light-only" loading="lazy" src="/phone/phone-desktop-lifted-light.webp" alt="" width="1920" height="1120" aria-hidden="true">
+        <img class="stage-lifted stage-view-desktop theme-dark-only" loading="lazy" src="/phone/phone-desktop-lifted-dark.webp" alt="" width="1920" height="1120" aria-hidden="true">
+        <img class="stage-lifted stage-view-mobile theme-light-only" loading="lazy" src="/phone/phone-mobile-lifted-light.webp" alt="" width="1080" height="1040" aria-hidden="true">
+        <img class="stage-lifted stage-view-mobile theme-dark-only" loading="lazy" src="/phone/phone-mobile-lifted-dark.webp" alt="" width="1080" height="1040" aria-hidden="true">
 
-        <img class="stage-lamp stage-view-desktop theme-light-only" src="/phone/lamp-desktop-light.webp" alt="" aria-hidden="true"
+        <img class="stage-lamp stage-view-desktop theme-light-only" loading="lazy" src="/phone/lamp-desktop-light.webp" alt="" aria-hidden="true"
           style="left:32.0833%;top:23.0357%;width:11.0417%;height:18.9286%">
-        <img class="stage-lamp stage-view-desktop theme-dark-only" src="/phone/lamp-desktop-dark.webp" alt="" aria-hidden="true"
+        <img class="stage-lamp stage-view-desktop theme-dark-only" loading="lazy" src="/phone/lamp-desktop-dark.webp" alt="" aria-hidden="true"
           style="left:32.0833%;top:23.0357%;width:11.0417%;height:18.9286%">
-        <img class="stage-lamp stage-view-mobile theme-light-only" src="/phone/lamp-mobile-light.webp" alt="" aria-hidden="true"
+        <img class="stage-lamp stage-view-mobile theme-light-only" loading="lazy" src="/phone/lamp-mobile-light.webp" alt="" aria-hidden="true"
           style="left:21.4815%;top:25.8654%;width:10.9259%;height:11.3462%">
-        <img class="stage-lamp stage-view-mobile theme-dark-only" src="/phone/lamp-mobile-dark.webp" alt="" aria-hidden="true"
+        <img class="stage-lamp stage-view-mobile theme-dark-only" loading="lazy" src="/phone/lamp-mobile-dark.webp" alt="" aria-hidden="true"
           style="left:21.4815%;top:25.8654%;width:10.9259%;height:11.3462%">
 
         <div class="receiver-travel" aria-hidden="true"></div>
@@ -590,6 +590,7 @@
     <label><input type="checkbox" id="enable-shortcuts" checked>启用键盘快捷键</label>
     <button type="button" id="show-card" aria-haspopup="dialog" aria-controls="phone-dialog" aria-expanded="false">查看分机卡</button>
   </div>
+  </div>
   <dialog id="phone-dialog" aria-label="放大电话" aria-modal="true">
     <button type="button" id="close-phone" aria-label="收起电话" autofocus>
       <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
@@ -598,18 +599,10 @@
     </button>
     <div class="zoom-surface"></div>
   </dialog>
-</aside>
+  </aside>
+</footer>
   </main>
-  <footer class="site-footer">
-    <span class="footer-copy">© 2026 Hammer</span>
-    <div class="footer-links">
-      <a class="footer-rss" href="/feed.xml"><svg class="icon-rss" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-    <circle cx="3.5" cy="12.5" r="1.2" fill="currentColor"/>
-    <path d="M3 7.5a5.5 5.5 0 0 1 5.5 5.5M3 3.2a9.8 9.8 0 0 1 9.8 9.8" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/>
-  </svg><span>RSS</span></a>
-      <a class="footer-top" href="#top">回到顶部</a>
-    </div>
-  </footer>
+
 </div>
 
 <script>
@@ -690,7 +683,7 @@
     });
   })();
 </script>
-<script id="posts-data" type="application/json">[{"slug":"hello-world","date":"2026-12-26","title":"第一篇","summary":"博客搭好了，先占个位。","tags":["随笔"],"readingTime":1},{"slug":"placeholder","date":"2026-12-20","title":"第二篇占位","summary":"再来一篇，看看列表排版。","tags":["笔记","占位"],"readingTime":1}]</script>
+<script id="posts-data" type="application/json">[{"slug":"hello-world","date":"2026-12-26","title":"第一篇","tags":["随笔"]},{"slug":"placeholder","date":"2026-12-20","title":"第二篇占位","tags":["笔记","占位"]}]</script>
 <script id="phone-config" type="application/json">{"pageSize":9,"digits":["1","2","3","4","5","6","7","8","9","*","0","#"],"subs":["","ABC","DEF","GHI","JKL","MNO","PQRS","TUV","WXYZ","LAST","DESK","RSS"],"renderWidth":1920}</script>
 </body>
 </html>

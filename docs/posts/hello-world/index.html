@@ -25,14 +25,14 @@
     transition.ready.catch(() => {});
     const path = otherURL && new URL(otherURL).pathname;
     let title = document.querySelector('.page-post .post-header h1');
-    if (title && path && path !== '/') return transition.skipTransition();
+    if (path && (title ? path !== '/' : !path.startsWith('/posts/'))) return transition.skipTransition();
     if (!title && !document.querySelector('dialog[open]')) {
       const link = Array.from(document.querySelectorAll('.ledger-link')).find(a => a.pathname === path);
       title = link?.querySelector('.ledger-title');
     }
     if (!title) return;
     const box = title.getBoundingClientRect();
-    const top = document.querySelector('.site-header').getBoundingClientRect().bottom;
+    const top = document.querySelector('.page-post .site-header')?.getBoundingClientRect().bottom || 0;
     const line = parseFloat(getComputedStyle(title).lineHeight);
     if (box.top < top || box.bottom > innerHeight || box.height > line + 1) return;
     title.style.viewTransitionName = 'reading-title';
